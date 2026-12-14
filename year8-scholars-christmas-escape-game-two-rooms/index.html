@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission : Sauvez Noël ! · Deux salles</title>
+<meta name="claude:search" content="A two-room classroom escape game padlock for a French Christmas lesson. Pupils enter a five-digit code to open Father Christmas's workshop, which reveals a story twist and a second padlock on the reindeer's hiding place. A countdown timer runs above festive padlocks with digit wheels; the second code frees the reindeer, the sleigh flies off and a final page gives an exit task and a diploma. Like a digital escape room lock for the projector.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f3d2e,#0a2a20);--ink:#fdf8ef;--card:light-dark(#fdf8ef,#f3ecdf);--cardink:#20302a;--red:#d7263d;--gold:#f2c14e;--deep:#082219;--wood:#8a5a2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Mountains of Christmas",Fredoka,cursive;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,58px);color:#fff}
+header{padding:20px 16px 0;text-align:center;position:relative;z-index:1}
+header p{margin:6px auto 0;max-width:680px;opacity:.9}
+main{max-width:1100px;margin:0 auto;padding:16px;position:relative;z-index:1}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.en{font-style:italic;opacity:.85}
+button{font:inherit;min-height:44px;min-width:44px;border-radius:12px;border:0;padding:8px 16px;cursor:pointer;background:#fdf8ef;color:var(--cardink);font-weight:500}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.red{background:var(--red);color:#fff}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<header>
+  <h1>Mission : Sauvez Noël !</h1>
+  <p id="intro">Les lutins ont fermé l’atelier du Père Noël. Trouvez les cinq chiffres pour ouvrir le cadenas !<br><i>The elves have locked the workshop. Find the five digits to open the padlock!</i></p>
+</header>
+<main>
+<style>
+.timer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0 6px}
+.clock{font-size:clamp(40px,8vw,72px);font-weight:600;font-variant-numeric:tabular-nums;background:var(--deep);border-radius:14px;padding:2px 22px;letter-spacing:1px}
+.clock.low{color:var(--gold)}.clock.out{color:#ff8a8a}
+.rooms{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.rooms span{padding:4px 14px;border-radius:99px;background:rgba(0,0,0,.25);font-size:15px}
+.rooms span.on{background:var(--gold);color:#3a2a00;font-weight:600}
+.rooms span.done{background:rgba(255,255,255,.2);text-decoration:line-through}
+</style>
+  <div class="timer">
+    <button id="tminus" aria-label="One minute less">−1</button>
+    <div class="clock" id="clock" role="timer">45:00</div>
+    <button id="tplus" aria-label="One minute more">+1</button>
+    <button id="tstart" class="red">Démarrer</button>
+    <button id="treset">Remettre</button>
+  </div>
+  <div class="rooms"><span id="r1" class="on">Salle 1 · L’atelier</span><span id="r2">Salle 2 · La cachette des rennes</span></div>
+
+<style>
+.lockwrap{display:grid;justify-items:center;margin-top:8px}
+.lock{position:relative;width:min(100%,760px)}
+.shackle{width:46%;margin:0 auto;height:110px;border:22px solid #c9ccd1;border-bottom:0;border-radius:140px 140px 0 0;transition:transform .7s cubic-bezier(.5,-0.4,.4,1.4)}
+.open .shackle{transform:translateY(-46px) translateX(19%)}
+.body{background:linear-gradient(#e33a4f,#b01d30);border-radius:28px;padding:22px 18px 26px;box-shadow:0 14px 0 #7d1422,0 24px 40px rgba(0,0,0,.35)}
+.l2 .shackle{border-color:#e0b45a}
+.l2 .body{background:linear-gradient(#a9713a,#7a4c1f);box-shadow:0 14px 0 #4f300f,0 24px 40px rgba(0,0,0,.35)}
+.body h2{text-align:center;font-size:clamp(26px,4vw,38px);color:#fff;margin-bottom:12px}
+.wheels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.6vw,16px)}
+.wheel{display:grid;justify-items:center;gap:6px}
+.wheel label{font-size:clamp(13px,1.9vw,17px);color:#ffe9ec;font-weight:500}
+.wheel button{width:100%;padding:2px;background:rgba(255,255,255,.18);color:#fff;font-size:20px}
+.wheel input{width:100%;text-align:center;font:600 clamp(40px,8vw,76px)/1.1 Fredoka,sans-serif;border:0;border-radius:12px;background:var(--card);color:var(--cardink);padding:4px 0;box-shadow:inset 0 4px 0 rgba(0,0,0,.12)}
+.actions{display:flex;justify-content:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.actions .go{background:var(--gold);color:#3a2a00;font-size:22px;padding:10px 34px;font-weight:600}
+.msg{min-height:2.2em;text-align:center;font-size:clamp(18px,2.6vw,24px);margin-top:14px;font-weight:500}
+.shake{animation:sh .45s}
+@keyframes sh{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+</style>
+  <section id="room1">
+    <div class="lockwrap"><div class="lock" id="lock1"><div class="shackle"></div>
+      <div class="body" id="body1"><h2>Le cadenas de l’atelier</h2><div class="wheels" id="wheels1"></div>
+        <div class="actions"><button class="go" id="go1">Ouvrir !</button><button id="clear1">Effacer</button></div></div></div></div>
+    <div class="msg" id="msg1" aria-live="polite"></div>
+  </section>
+
+<style>
+.card{margin-top:20px;background:var(--card);color:var(--cardink);border-radius:22px;padding:clamp(18px,4vw,40px);box-shadow:0 20px 40px rgba(0,0,0,.35);animation:up .8s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+.card h2{color:var(--red);font-size:clamp(36px,6vw,60px);text-align:center}
+.card .sub{text-align:center;font-size:20px;margin:6px auto 14px;max-width:760px}
+.card .en{color:#4d5c56;opacity:1}
+.scene{display:block;width:100%;max-width:640px;height:auto;margin:6px auto 10px}
+.alarm{background:#fff;border:4px solid var(--red);border-radius:18px;padding:14px 18px;text-align:center;font-size:clamp(18px,2.4vw,22px);max-width:760px;margin:0 auto}
+.alarm b{color:var(--red)}
+.next{display:flex;justify-content:center;margin-top:16px}
+.next button{background:var(--bg);color:#fff;font-size:20px;padding:10px 26px}
+</style>
+  <section id="mid" class="card hide" aria-live="polite">
+    <h2>Bravo ! Les cadeaux sont sauvés !</h2>
+    <p class="sub">L’atelier est ouvert et les cadeaux sont dans le traîneau…<br><span class="en">The workshop is open and the presents are in the sleigh…</span></p>
+    <svg class="scene" viewBox="0 0 640 220" role="img" aria-label="Le traîneau est chargé, mais il n’y a pas de rennes">
+      <rect x="0" y="170" width="640" height="50" rx="10" fill="#e8eef5"/>
+      <g transform="translate(330 0)">
+        <rect x="40" y="70" width="44" height="40" fill="#2f8f5b"/><rect x="58" y="70" width="8" height="40" fill="#f2c14e"/>
+        <rect x="90" y="56" width="52" height="54" fill="#3b6fd8"/><rect x="112" y="56" width="8" height="54" fill="#fff"/>
+        <rect x="148" y="80" width="36" height="30" fill="#f2c14e"/><rect x="163" y="80" width="6" height="30" fill="#d7263d"/>
+        <path d="M20 105 H220 Q232 105 226 150 H40 Q20 150 20 105Z" fill="#d7263d"/>
+        <path d="M10 170 H230 Q260 170 262 145" fill="none" stroke="#8a5a2b" stroke-width="8" stroke-linecap="round"/>
+        <path d="M60 150 V170 M190 150 V170" stroke="#8a5a2b" stroke-width="6"/>
+      </g>
+      <g fill="none" stroke="#9aa3ad" stroke-width="4" stroke-dasharray="10 8"><path d="M330 120 H120"/><path d="M330 135 H120"/></g>
+      <text x="150" y="105" font-family="Fredoka, sans-serif" font-size="64" fill="#d7263d" text-anchor="middle">?</text>
+    </svg>
+    <div class="alarm"><b>Mais oh non !</b> L’écurie est vide : les rennes ont disparu ! Gaston, le lutin grincheux, les a cachés et il a fermé leur cachette avec un deuxième cadenas.<br><span class="en">But oh no! The stable is empty: the reindeer have disappeared! Gaston the grumpy elf has hidden them and locked their hiding place with a second padlock.</span></div>
+    <p class="sub" style="margin-top:14px"><b>Demandez le deuxième livret au lutin en chef !</b><br><span class="en">Ask the lutin en chef for the second booklet!</span></p>
+    <div class="next"><button id="toroom2">Salle 2 →</button></div>
+  </section>
+
+  <section id="room2" class="hide">
+    <p style="text-align:center;margin:28px auto 0;max-width:680px">Trouvez les cinq chiffres des défis 6 à 10 pour libérer les rennes !<br><i>Find the five digits from défis 6 to 10 to free the reindeer!</i></p>
+    <div class="lockwrap"><div class="lock l2" id="lock2"><div class="shackle"></div>
+      <div class="body" id="body2"><h2>Le cadenas de la cachette</h2><div class="wheels" id="wheels2"></div>
+        <div class="actions"><button class="go" id="go2">Ouvrir !</button><button id="clear2">Effacer</button></div></div></div></div>
+    <div class="msg" id="msg2" aria-live="polite"></div>
+  </section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.task{background:#fff;border-radius:16px;padding:16px 18px;border-top:8px solid var(--bg)}
+.task b{color:#0f3d2e}.task p{margin:6px 0}
+.dip{margin-top:18px;border:4px double var(--red);border-radius:16px;padding:16px;text-align:center}
+.dip h3{font-size:32px;color:#0f3d2e}
+.fly{animation:fly 6s ease-in-out infinite alternate}
+@keyframes fly{from{transform:translate(-30px,14px)}to{transform:translate(30px,-14px)}}
+</style>
+  <section id="final" class="card hide" aria-live="polite">
+    <h2>Bravo ! Vous avez vraiment sauvé Noël !</h2>
+    <p class="sub">Les rennes sont libres et le traîneau s’envole ! Le Père Noël dit : « Merci, mes super-lutins ! »<br><span class="en">The reindeer are free and the sleigh takes off! Father Christmas says: “Thank you, my super-elves!”</span></p>
+    <svg class="scene" viewBox="0 0 640 220" role="img" aria-label="Le traîneau vole dans le ciel avec les rennes">
+      <rect width="640" height="220" rx="16" fill="#0f2f4a"/>
+      <circle cx="560" cy="50" r="28" fill="#fdf3c4"/>
+      <g fill="#fff"><circle cx="80" cy="40" r="2"/><circle cx="200" cy="25" r="2"/><circle cx="320" cy="55" r="1.6"/><circle cx="440" cy="30" r="2"/><circle cx="600" cy="120" r="1.6"/><circle cx="40" cy="150" r="1.6"/></g>
+      <g class="fly">
+        <defs><g id="deer" fill="#b98352" stroke="#b98352">
+          <ellipse cx="0" cy="0" rx="26" ry="12" stroke="none"/>
+          <path d="M-18 8 L-26 26 M-8 10 L-10 28 M12 10 L18 28 M20 6 L30 22" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M20 -6 L32 -24" stroke-width="9" stroke-linecap="round"/>
+          <ellipse cx="38" cy="-26" rx="11" ry="8" stroke="none"/>
+          <path d="M34 -32 L30 -46 L24 -50 M30 -46 L36 -52 M40 -32 L44 -46 L40 -52 M44 -46 L50 -50" stroke="#f2e6d0" stroke-width="3" stroke-linecap="round" fill="none"/>
+        </g></defs>
+        <use href="#deer" x="330" y="120"/><use href="#deer" x="400" y="110"/><use href="#deer" x="470" y="100"/>
+        <path d="M300 128 L340 118 M300 132 L410 108" stroke="#f2c14e" stroke-width="2"/>
+        <g transform="translate(110 60)">
+          <rect x="40" y="30" width="34" height="34" fill="#2f8f5b"/><rect x="80" y="22" width="40" height="42" fill="#3b6fd8"/><rect x="126" y="38" width="28" height="26" fill="#f2c14e"/>
+          <path d="M20 60 H190 Q200 60 196 100 H38 Q20 100 20 60Z" fill="#d7263d"/>
+          <path d="M6 118 H198 Q222 118 224 96" fill="none" stroke="#f2c14e" stroke-width="7" stroke-linecap="round"/>
+          <path d="M56 100 V118 M170 100 V118" stroke="#f2c14e" stroke-width="5"/>
+        </g>
+      </g>
+    </svg>
+    <p style="text-align:center;font-weight:600;font-size:20px;margin:0 0 12px">Le dernier défi du Père Noël · <span class="en" style="font-weight:400">Father Christmas’s last challenge (in your exercise book)</span></p>
+    <div class="grid">
+      <div class="task"><b>★ Le passé composé</b><p>Hier soir, Gaston a caché les rennes, mais nous …</p><p class="en">Last night Gaston hid the reindeer, but we … (e.g. nous avons trouvé le code)</p></div>
+      <div class="task" style="border-top-color:var(--red)"><b>★★ Le futur</b><p>L’année prochaine, à Noël, je …</p><p class="en">Next year at Christmas, I will … (e.g. je surveillerai Gaston !)</p></div>
+      <div class="task" style="border-top-color:var(--gold)"><b>★★★ Si + imparfait + conditionnel</b><p>Si j’étais un renne du Père Noël, je …</p><p class="en">If I were one of Father Christmas’s reindeer, I would … (e.g. je volerais au-dessus de Londres)</p></div>
+    </div>
+    <div class="dip">
+      <h3>Diplôme de super-lutin</h3>
+      <p>Félicitations ! Vous maîtrisez les temps du verbe et vous avez sauvé Noël deux fois.<br><span class="en">Congratulations! You have mastered the tenses and saved Christmas twice.</span></p>
+      <p style="font-size:22px;margin:4px 0 0">Joyeux Noël et bonnes vacances !</p>
+    </div>
+  </section>
+
+<style>
+details{margin:30px auto 10px;max-width:680px;background:rgba(0,0,0,.2);border-radius:12px;padding:10px 16px}
+details summary{cursor:pointer;min-height:32px}
+details input[type=text]{font:inherit;font-size:16px;width:7em;padding:8px;border-radius:8px;border:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+</style>
+  <details>
+    <summary>Teacher settings</summary>
+    <div class="row"><label><input type="checkbox" id="hint" checked> After a wrong try, say how many digits are in the right place</label></div>
+    <div class="row"><label for="code1">Code 1 (atelier)</label><input type="text" id="code1" inputmode="numeric" maxlength="5"><label for="code2">Code 2 (cachette)</label><input type="text" id="code2" inputmode="numeric" maxlength="5"><button id="savecode">Save</button></div>
+    <div class="row"><button id="skip">Open lock 1 (go straight to Salle 2)</button><button id="relock">Lock both again</button></div>
+    <p style="margin:4px 0;font-size:14px;opacity:.85">Codes are saved in this browser only. Lock both again hides Salle 2 and the final page for the next class.</p>
+    <p class="msg" id="tmsg" style="font-size:16px;min-height:1.2em" aria-live="polite"></p>
+  </details>
+</main>
+<script>
+{
+const DEF = ['43865', '39754'];
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ok = v => /^\d{5}$/.test(v || '');
+const codes = [ok(store.get('noel2-code1')) ? store.get('noel2-code1') : DEF[0], ok(store.get('noel2-code2')) ? store.get('noel2-code2') : DEF[1]];
+const $ = id => document.getElementById(id);
+let running = false, burst = 0;
+
+function makeLock(n, first, onOpen) {
+  const wheels = $('wheels' + n), nums = [0,1,2,3,4].map(i => first + i);
+  wheels.innerHTML = nums.map(d => `<div class="wheel"><label for="w${n}d${d}">Défi ${d}</label><button data-d="${d}" data-s="1" aria-label="Défi ${d} plus">▲</button><input id="w${n}d${d}" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Chiffre du défi ${d}"><button data-d="${d}" data-s="-1" aria-label="Défi ${d} moins">▼</button></div>`).join('');
+  const inputs = nums.map(d => $(`w${n}d${d}`));
+  const msg = $('msg' + n), body = $('body' + n), lock = $('lock' + n);
+  wheels.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const inp = $(`w${n}d${b.dataset.d}`); const v = inp.value === '' ? (b.dataset.s > 0 ? -1 : 0) : +inp.value;
+    inp.value = (v + +b.dataset.s + 10) % 10;
+  });
+  inputs.forEach((inp, k) => {
+    inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(-1); if (inp.value && k < 4) inputs[k + 1].focus(); });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !inp.value && k > 0) inputs[k - 1].focus();
+      if (e.key === 'Enter') check();
+      if (e.key === 'ArrowRight' && k < 4) inputs[k + 1].focus();
+      if (e.key === 'ArrowLeft' && k > 0) inputs[k - 1].focus();
+    });
+    inp.addEventListener('focus', () => inp.select());
+  });
+  function check() {
+    const guess = inputs.map(i => i.value).join(''), code = codes[n - 1];
+    if (guess.length < 5) { msg.textContent = 'Il manque des chiffres ! (Some digits are missing.)'; return; }
+    if (guess === code) { open(); onOpen(true); return; }
+    const right = [...guess].filter((c, i) => c === code[i]).length;
+    msg.textContent = 'Non, ce n’est pas le bon code !' + ($('hint').checked ? ` ${right} chiffre${right > 1 ? 's' : ''} correct${right > 1 ? 's' : ''} sur 5.` : '');
+    body.classList.remove('shake'); void body.offsetWidth; body.classList.add('shake');
+  }
+  function open() { lock.classList.add('open'); msg.textContent = 'Le cadenas est ouvert !'; }
+  function reset() { lock.classList.remove('open'); inputs.forEach(i => i.value = ''); msg.textContent = ''; }
+  $('go' + n).addEventListener('click', check);
+  $('clear' + n).addEventListener('click', () => { inputs.forEach(i => i.value = ''); msg.textContent = ''; inputs[0].focus(); });
+  return { open, reset, fill: () => { inputs.forEach((i, k) => i.value = codes[n - 1][k]); } };
+}
+
+const show = (id, on) => $(id).classList.toggle('hide', !on);
+const L1 = makeLock(1, 1, scroll => {
+  show('mid', true); $('r1').className = 'done'; $('r2').className = 'on';
+  $('intro').innerHTML = 'Les rennes ont disparu ! Trouvez les cinq chiffres pour ouvrir la cachette !<br><i>The reindeer have disappeared! Find the five digits to open the hiding place!</i>';
+  if (scroll) setTimeout(() => $('mid').scrollIntoView({ behavior: 'smooth', block: 'start' }), 700);
+});
+const L2 = makeLock(2, 6, () => {
+  show('final', true); $('r2').className = 'done'; running = false; burst = 1;
+  setTimeout(() => $('final').scrollIntoView({ behavior: 'smooth', block: 'start' }), 700);
+});
+$('toroom2').addEventListener('click', () => { show('room2', true); $('room2').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('w2d6').focus({ preventScroll: true }), 600); });
+
+$('code1').value = codes[0]; $('code2').value = codes[1];
+$('savecode').addEventListener('click', () => {
+  const a = $('code1').value.trim(), b = $('code2').value.trim();
+  if (ok(a) && ok(b)) { codes[0] = a; codes[1] = b; store.set('noel2-code1', a); store.set('noel2-code2', b); $('tmsg').textContent = 'Codes saved.'; }
+  else $('tmsg').textContent = 'Each code must be five digits.';
+});
+$('skip').addEventListener('click', () => { L1.fill(); L1.open(); show('mid', true); $('r1').className = 'done'; $('r2').className = 'on'; show('room2', true); $('room2').scrollIntoView({ behavior: 'smooth' }); });
+$('relock').addEventListener('click', () => {
+  L1.reset(); L2.reset(); ['mid', 'room2', 'final'].forEach(id => show(id, false)); burst = 0;
+  $('r1').className = 'on'; $('r2').className = '';
+  $('intro').innerHTML = 'Les lutins ont fermé l’atelier du Père Noël. Trouvez les cinq chiffres pour ouvrir le cadenas !<br><i>The elves have locked the workshop. Find the five digits to open the padlock!</i>';
+  window.scrollTo(0, 0);
+});
+
+// timer: one countdown for both rooms
+let secs = 45 * 60, total = secs, last = 0;
+const clock = $('clock');
+function draw() { const m = Math.floor(secs / 60), s = Math.floor(secs % 60); clock.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; clock.className = 'clock' + (secs <= 0 ? ' out' : secs <= 300 ? ' low' : ''); $('tstart').textContent = running ? 'Pause' : 'Démarrer'; }
+function tick(t) { if (running) { if (last) secs = Math.max(0, secs - (t - last) / 1000); if (secs <= 0) running = false; draw(); } else draw(); last = t; requestAnimationFrame(tick); }
+requestAnimationFrame(tick);
+$('tstart').addEventListener('click', () => { running = !running && secs > 0; draw(); });
+$('treset').addEventListener('click', () => { running = false; secs = total; draw(); });
+$('tplus').addEventListener('click', () => { secs += 60; total = Math.max(total, secs); draw(); });
+$('tminus').addEventListener('click', () => { secs = Math.max(0, secs - 60); draw(); });
+draw();
+
+// snow
+const cv = $('snow'), cx = cv.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let flakes = [];
+function size() { cv.width = innerWidth; cv.height = innerHeight; }
+size(); addEventListener('resize', size);
+for (let i = 0; i < 90; i++) flakes.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 3, v: .2 + Math.random() * .6 });
+function snow() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  if (burst && flakes.length < 260) for (let i = 0; i < 6; i++) flakes.push({ x: Math.random(), y: -0.02, r: 2 + Math.random() * 4, v: .5 + Math.random(), c: ['#f2c14e', '#ffffff', '#ff6b7d'][i % 3] });
+  for (const f of flakes) {
+    f.y += f.v / cv.height * 2.2; f.x += Math.sin(f.y * 12 + f.r) / cv.width * .6;
+    if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+    cx.fillStyle = f.c || 'rgba(255,255,255,.8)'; cx.beginPath(); cx.arc(f.x * cv.width, f.y * cv.height, f.r, 0, 7); cx.fill();
+  }
+  if (!still) requestAnimationFrame(snow);
+}
+snow();
+}
+</script>
+</body>
+</html>
