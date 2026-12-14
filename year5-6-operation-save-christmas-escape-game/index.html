@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operation Save Christmas – Christmas Escape Room</title>
+<!--
+  OPERATION SAVE CHRISTMAS — a Year 5–6 Christmas escape room (French, History & RE)
+  Everything runs inside this one page: no YouTube, LearningApps, Lockee or Google Drive.
+
+  TEACHER ANSWER KEY
+  1. Snowman        – Christmas vocabulary: picture match, listening match, spelling test
+  2. Gingerbread hearts – Spot the details: 3, 4, presents, red, purple, 8
+  3. Ferris wheel   – Coded Santa list; William asked for "une console de jeux vidéo"
+  4. Christmas tree – Germany, George III, Germany, Victoria, Albert
+  5. Gingerbread house – Home Alone, The Nightmare Before Christmas, Frozen, A Christmas Carol,
+                      Jingle Bells, Silent Night, O Christmas Tree, White Christmas → 8 letter As
+  6. Merry-go-round – History timeline → 1647
+  7. Glühwein       – Crossword → the wise men brought 3 gifts
+  8. Stalls         – Final clue sheet
+  9. Baubles        – Safe code: 6 1 7 3 8
+     (Albert = 6 letters · 1647 → 1 · William = 7 letters · 3 gifts · 8 As)
+  10. Draw Santa, then the teacher types the TEACHER CODE below to let the group finish.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#00003a; --blue:#525fff; --red:#d62839; --green:#1e8a4c; --gold:#f4c430; --paper:#fffdf7; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--navy); overflow:hidden;
+    font-family:"Source Sans 3","Source Sans Pro",Arial,sans-serif; }
+  #viewport { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+  #stage { position:relative; flex:none; width:1200px; height:675px; overflow:hidden;
+    background:linear-gradient(160deg,#0b1a4a,#00003a); box-shadow:0 0 40px rgba(0,0,0,.5); }
+  .screen { position:absolute; inset:0; background-size:cover; background-position:center; animation:fade .4s ease; }
+  @keyframes fade { from{opacity:0} to{opacity:1} }
+  h1.big { font-family:"Mountains of Christmas","Source Sans 3",serif; font-size:84px; color:#fff; margin:0;
+    text-shadow:0 4px 12px rgba(0,0,0,.6); text-align:center; }
+  .glass { background:rgba(40,42,60,.62); color:#fff; border-radius:18px; padding:22px 30px;
+    backdrop-filter:blur(2px); box-shadow:0 6px 24px rgba(0,0,0,.35); }
+  .btn { font:inherit; font-weight:700; font-size:22px; border:0; border-radius:40px; padding:12px 28px;
+    background:var(--red); color:#fff; cursor:pointer; box-shadow:0 4px 0 #8f1424; transition:transform .1s, filter .15s; }
+  .btn:hover { filter:brightness(1.1); } .btn:active { transform:translateY(3px); box-shadow:0 1px 0 #8f1424; }
+  .btn.green { background:var(--green); box-shadow:0 4px 0 #0f5530; }
+  .btn.blue { background:var(--blue); box-shadow:0 4px 0 #2f37a8; }
+  .btn.ghost { background:rgba(255,255,255,.18); box-shadow:none; border:2px solid rgba(255,255,255,.6); }
+  .btn.small { font-size:17px; padding:8px 18px; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  /* ---------- Market map ---------- */
+  .tile { position:absolute; padding:0; border:0; cursor:pointer; overflow:hidden; background:#24365f; }
+  .tile img { width:100%; height:100%; object-fit:cover; display:block; transition:filter .2s, transform .3s; }
+  .tile:hover img { filter:brightness(1.15); }
+  .tile .fallback { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;
+    color:#fff; font-weight:700; font-size:18px; text-align:center; border:2px solid #0b1a4a;
+    background:linear-gradient(135deg,#2c4a8a,#1b2d5c); }
+  .tile .fallback span { font-size:54px; line-height:1.1; }
+  .tile.noimg img { display:none; } .tile.noimg .fallback { display:flex; }
+  .tile .tick { position:absolute; top:6px; right:8px; background:var(--green); color:#fff; border-radius:50%;
+    width:34px; height:34px; font-size:22px; line-height:34px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.4); display:none; }
+  .tile.done .tick { display:block; }
+  #banner { position:absolute; left:556px; bottom:12px; width:520px; z-index:50;
+    background:rgba(0,0,58,.88); color:#fff; border:3px solid var(--gold); border-radius:16px; padding:10px 22px;
+    font-size:24px; font-weight:700; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.45); }
+  #banner small { display:block; font-size:15px; font-weight:600; color:var(--gold); letter-spacing:.06em; text-transform:uppercase; }
+  #mapTools { position:absolute; right:10px; bottom:12px; z-index:50; display:flex; flex-direction:column; gap:8px; }
+  #toast { position:absolute; left:50%; top:24px; transform:translateX(-50%); z-index:60; background:#fff; color:#222;
+    border-radius:16px; padding:14px 24px; font-size:22px; font-weight:700; box-shadow:0 8px 26px rgba(0,0,0,.45);
+    display:none; align-items:center; gap:14px; max-width:760px; }
+  #toast.show { display:flex; animation:pop .25s ease; }
+  #toast .face { font-size:44px; }
+  @keyframes pop { from{transform:translate(-50%,-20px);opacity:0} to{transform:translate(-50%,0);opacity:1} }
+  /* ---------- Challenge panel ---------- */
+  .overlay { position:absolute; inset:0; background:rgba(0,0,30,.6); z-index:100; display:flex; align-items:center; justify-content:center; }
+  .panel { position:relative; width:1120px; height:620px; background:var(--paper); border-radius:20px; overflow:hidden;
+    display:flex; flex-direction:column; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  .panel header { background:var(--red); color:#fff; padding:12px 24px; display:flex; align-items:center; gap:14px; }
+  .panel header h2 { margin:0; font-size:28px; flex:1; }
+  .panel header .step { font-size:16px; background:rgba(255,255,255,.2); border-radius:20px; padding:4px 12px; }
+  .panel .body { flex:1; overflow:auto; padding:20px 30px 30px; font-size:20px; color:#222; }
+  .panel .x { background:rgba(255,255,255,.2); border:0; color:#fff; font:inherit; font-size:16px; font-weight:700;
+    border-radius:20px; padding:6px 14px; cursor:pointer; }
+  .panel .x:hover { background:rgba(255,255,255,.35); }
+  .task { background:#eef3ff; border-left:6px solid var(--blue); border-radius:8px; padding:10px 16px; margin:0 0 16px; }
+  .row { display:flex; gap:24px; align-items:flex-start; }
+  .center { text-align:center; }
+  /* Matching */
+  .match { display:grid; grid-template-columns:1fr 1fr; gap:14px 60px; }
+  .match .col { display:flex; flex-direction:column; gap:10px; }
+  .card { min-height:64px; border:3px solid #c9d3ee; background:#fff; border-radius:12px; display:flex; align-items:center;
+    justify-content:center; gap:10px; padding:6px 12px; cursor:pointer; font-size:22px; font-weight:600; user-select:none; transition:.15s; }
+  .card:hover { border-color:var(--blue); }
+  .card.sel { border-color:var(--blue); background:#e3e6ff; transform:scale(1.03); }
+  .card.ok { border-color:var(--green); background:#dcf5e6; cursor:default; transform:none; }
+  .card.bad { animation:shake .4s; border-color:var(--red); }
+  .card .emoji { font-size:40px; line-height:1; } .card svg { width:52px; height:52px; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  /* Typed quiz */
+  .q { display:grid; grid-template-columns:36px 1fr 300px 40px; gap:10px; align-items:center; padding:8px 0; border-bottom:1px dashed #d5d9e6; }
+  .q .n { width:32px; height:32px; border-radius:50%; background:var(--navy); color:#fff; font-weight:700; text-align:center; line-height:32px; font-size:17px; }
+  .q input, .ans { font:inherit; font-size:20px; padding:8px 12px; border:2px solid #b8c2dd; border-radius:10px; width:100%; }
+  .q input:focus, .ans:focus { outline:none; border-color:var(--blue); }
+  .q input.ok, select.ok { border-color:var(--green); background:#e7f8ee; }
+  .q input.bad, select.bad { border-color:var(--red); background:#fdecee; }
+  .q .mark { font-size:26px; }
+  .hint { font-size:16px; color:#5b6380; cursor:pointer; }
+  .hint b { color:var(--blue); }
+  .actions { margin-top:18px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .msg { font-weight:700; font-size:20px; }
+  .msg.bad { color:var(--red); } .msg.ok { color:var(--green); }
+  /* Cipher */
+  .key { display:grid; grid-template-columns:repeat(13,1fr); border:2px solid #333; margin-bottom:14px; }
+  .key div { text-align:center; border:1px solid #999; padding:2px 0; font-size:24px; background:#fff; }
+  .key div b { display:block; font-size:18px; border-top:1px solid #bbb; }
+  .code { font-size:30px; letter-spacing:2px; }
+  .code .gap { display:inline-block; width:26px; }
+  /* Timeline */
+  .tcard { display:grid; grid-template-columns:70px 1fr 260px 36px; gap:12px; align-items:center; background:#fff;
+    border:2px solid #e1e5f2; border-radius:12px; padding:8px 12px; margin-bottom:8px; }
+  .tcard .pic { font-size:44px; text-align:center; }
+  .tcard select { font:inherit; font-size:18px; padding:8px; border:2px solid #b8c2dd; border-radius:10px; width:100%; }
+  .tcard small { display:block; color:var(--blue); font-weight:600; }
+  /* Crossword */
+  .cw { display:grid; gap:0; user-select:none; }
+  .cw .c { width:30px; height:30px; position:relative; }
+  .cw .c.on { background:#fff; border:1px solid #333; margin:-0.5px; }
+  .cw .c input { width:100%; height:100%; border:0; padding:0; text-align:center; font:700 18px "Source Sans 3",Arial; text-transform:uppercase;
+    background:transparent; caret-color:var(--red); }
+  .cw .c input:focus { outline:none; }
+  .cw .c.hl { background:#fff6c9; } .cw .c.cur { background:#ffe27a; }
+  .cw .c.bad input { color:var(--red); } .cw .c.good { background:#dcf5e6; }
+  .cw .c .num { position:absolute; top:0; left:2px; font-size:9px; font-weight:700; pointer-events:none; }
+  .clues { font-size:16px; line-height:1.35; columns:2; column-gap:24px; }
+  .clues h4 { margin:4px 0; font-size:18px; color:var(--red); break-after:avoid; }
+  .clues div { cursor:pointer; padding:2px 4px; border-radius:4px; break-inside:avoid; }
+  .clues div:hover { background:#eef3ff; } .clues div.act { background:#ffe27a; } .clues div.solved { color:var(--green); text-decoration:line-through; }
+  /* Modal */
+  .modal { position:absolute; inset:0; background:rgba(0,0,30,.7); z-index:200; display:flex; align-items:center; justify-content:center; }
+  .modal .box { background:var(--paper); width:720px; max-height:600px; overflow:auto; border-radius:20px; padding:26px 34px; text-align:center;
+    box-shadow:0 10px 40px rgba(0,0,0,.5); font-size:22px; animation:pop2 .3s ease; }
+  .modal .box h3 { font-family:"Mountains of Christmas",serif; font-size:48px; color:var(--red); margin:0 0 8px; }
+  .modal .box .clue { background:#fff7d6; border:2px dashed var(--gold); border-radius:12px; padding:12px 16px; margin:14px 0; font-weight:700; }
+  @keyframes pop2 { from{transform:scale(.8);opacity:0} to{transform:scale(1);opacity:1} }
+  .notes { text-align:left; font-size:19px; } .notes li { margin:8px 0; }
+  /* Safe */
+  .safe { width:380px; margin:0 auto; background:linear-gradient(#5d6b80,#3a4556); border-radius:20px; padding:20px; box-shadow:inset 0 0 0 6px #2a323f, 0 8px 20px rgba(0,0,0,.4); }
+  .safe .display { display:flex; gap:8px; justify-content:center; margin-bottom:16px; }
+  .safe .display span { width:52px; height:64px; background:#0d1a10; color:#5dff8a; font:700 40px monospace; line-height:64px; text-align:center; border-radius:8px; }
+  .safe .keys { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .safe .keys button { font:700 30px "Source Sans 3",Arial; padding:10px 0; border:0; border-radius:12px; background:#4a7cdb; color:#fff; cursor:pointer; box-shadow:0 4px 0 #2b4f96; }
+  .safe .keys button:active { transform:translateY(3px); box-shadow:0 1px 0 #2b4f96; }
+  .safe .keys .clr { background:#8a8f99; box-shadow:0 4px 0 #5a5f69; } .safe .keys .go { background:var(--green); box-shadow:0 4px 0 #0f5530; }
+  .safe.shake { animation:shake .4s; }
+  /* Draw */
+  .drawstep svg { width:300px; height:300px; background:#fff; border-radius:16px; border:3px solid #e1e5f2; }
+  .fr { font-size:30px; font-weight:700; color:var(--navy); } .en { font-size:19px; color:#5b6380; margin-top:6px; }
+  .vocab { font-size:17px; background:#eef3ff; border-radius:10px; padding:8px 14px; margin-top:14px; }
+  /* Ending */
+  .santa-wrap { position:absolute; left:640px; top:130px; width:420px; height:500px; }
+  .bubble { position:absolute; left:40px; top:0; width:500px; background:#fff; border-radius:22px; padding:16px 20px; font-size:24px; font-weight:700;
+    box-shadow:0 6px 20px rgba(0,0,0,.4); }
+  .bubble:after { content:""; position:absolute; right:110px; bottom:-22px; border:14px solid transparent; border-top:14px solid #fff; border-right:14px solid #fff; }
+  #pie { position:absolute; left:220px; top:420px; font-size:90px; cursor:grab; transition:left 1s ease, top 1s ease, transform 1s; filter:drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
+  .snow { position:absolute; top:-20px; color:#fff; pointer-events:none; animation:fall linear infinite; z-index:5; }
+  @keyframes fall { to { transform:translateY(720px) rotate(360deg); } }
+  .confetti { position:absolute; width:10px; height:16px; top:-20px; z-index:6; animation:fall linear forwards; }
+  #fs { position:fixed; top:10px; right:10px; z-index:500; background:rgba(255,255,255,.15); color:#fff;
+    border:1px solid rgba(255,255,255,.4); border-radius:8px; padding:6px 10px; cursor:pointer; font:inherit; font-size:14px; }
+  #fs:hover { background:rgba(255,255,255,.3); }
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage"></div></div>
+<button id="fs" title="Full screen">⛶ Full screen</button>
+
+<script>
+/* ===================== SETTINGS FOR THE TEACHER ===================== */
+const TEACHER_CODE = "noel";      // typed by the teacher once a group has drawn Santa
+const SAFE_CODE    = "61738";     // the five-digit code for the safe
+
+/* ===================== IMAGES ===================== */
+const IMG = f => "https://compressed-images.genially.com/img/5edd636dba3efa7bace523b6/" + f + ".jpeg/format=webp";
+const BG = {
+  title: IMG("769aadd0-9544-4b67-bcca-98e25ca17119"),
+  draw:  IMG("74fe18c3-fa0f-42ff-baf0-01a75f133d61"),
+  end:   IMG("9097c554-7b47-40ce-9e33-ac1f7ab4731e"),
+};
+// The market photo collage. Positions are on a 1200×675 canvas (as in the original Genially).
+const TILES = [
+  {id:"square",   x:512, y:298, w:696, h:427, f:"74fe18c3-fa0f-42ff-baf0-01a75f133d61", name:"the market square", e:"🏛️"},
+  {id:"gluhwein", x:-84, y:517, w:300, h:168, f:"6310734e-ceb8-4396-a012-eb5d8ab2efaf", name:"the Glühwein", e:"☕"},
+  {id:"hearts",   x:173, y:429, w:372, h:247, f:"a76c1d18-6bd2-4243-b476-d0791177fbc0", name:"the gingerbread hearts", e:"💝"},
+  {id:"baubles",  x:278, y:192, w:363, h:241, f:"d4c402b6-4bcf-4c16-8776-2c671437792f", name:"the baubles", e:"🔴"},
+  {id:"tree",     x:549, y:-3,  w:376, h:234, f:"4e76cc83-1999-4745-bc25-ed0cbf08389e", name:"the Christmas tree", e:"🎄"},
+  {id:"ferris",   x:290, y:0,   w:259, h:194, f:"5737857a-21bc-4ca5-8190-17f3ff1c351d", name:"the Ferris wheel", e:"🎡"},
+  {id:"roofs",    x:925, y:179, w:275, h:183, f:"c42f8404-bf1f-4df9-9611-7491b5fccb8b", name:"the red-roofed market", e:"🏘️"},
+  {id:"carousel", x:0,   y:174, w:324, h:156, f:"9069f31a-50b3-45b4-b5d7-f1359e2a5d5d", name:"the merry-go-round", e:"🎠"},
+  {id:"stalls",   x:925, y:0,   w:275, h:184, f:"9097c554-7b47-40ce-9e33-ac1f7ab4731e", name:"the stalls", e:"🛖"},
+  {id:"stars",    x:0,   y:0,   w:290, h:174, f:"f83ffe2a-d7e3-4a98-bd17-2cacc527e079", name:"the star lanterns", e:"⭐"},
+  {id:"gbhouse",  x:0,   y:330, w:300, h:231, f:"bd8ea365-b0e6-4118-83e7-84df3816be90", name:"the gingerbread house", e:"🏠"},
+  {id:"snowman",  x:636, y:228, w:292, h:219, f:"b6c4d762-15fd-47ac-89c8-03e2628a6d01", name:"the snowman", e:"⛄"},
+  {id:"waffles",  x:925, y:362, w:275, h:183, f:"62d6f26b-1c56-4adf-948c-38b367135989", name:"the waffles", e:"🧇"},
+];
+
+/* ===================== THE MISSION ORDER ===================== */
+const MISSIONS = [
+  {at:"snowman",  banner:"Look around the Christmas market for the starting place...", hint:"Someone here is feeling very cold! ⛄"},
+  {at:"hearts",   banner:"Click on the gingerbread hearts to face the next challenge.", hint:"They are near the bottom of the map. 💝"},
+  {at:"ferris",   banner:"Click on the Ferris wheel.", hint:"Look up at the top of the map! 🎡"},
+  {at:"tree",     banner:"Click on the Christmas tree.", hint:"A big tree in a market square, at the top. 🎄"},
+  {at:"gbhouse",  banner:"Click on the gingerbread house.", hint:"On the left-hand side. 🏠"},
+  {at:"carousel", banner:"Click on the merry-go-round.", hint:"Round and round go the horses... 🎠"},
+  {at:"gluhwein", banner:"Click on the Glühwein (mulled wine).", hint:"Two red mugs in the bottom corner. ☕"},
+  {at:"stalls",   banner:"Click on the stalls for your next challenge.", hint:"Wooden huts, top right. 🛖"},
+  {at:"baubles",  banner:"Click on the baubles to find the safe and unlock it.", hint:"Shiny decorations in the middle. 🔴"},
+];
+
+/* ===================== SAVED PROGRESS ===================== */
+const KEY = "operation-save-christmas-v2";
+let S = {m:0, notes:[], screen:"title"};
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.m === "number") return s; }catch(e){} return null; }
+function note(t){ if (!S.notes.includes(t)) S.notes.push(t); save(); }
+
+/* ===================== HELPERS ===================== */
+const stage = document.getElementById("stage");
+const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const NUM = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,un:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8};
+function norm(s, opts={}) {
+  s = (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
+      .replace(/[’‘`´]/g,"'").replace(/[^a-z0-9' ]/g," ").replace(/'/g," ").replace(/\s+/g," ").trim();
+  if (opts.article) s = s.replace(/^(le|la|les|l|un|une|des) /,"");
+  if (opts.num && s in NUM) s = String(NUM[s]);
+  return s;
+}
+function matches(input, answers, opts) { const v = norm(input, opts); return answers.some(a => norm(a, opts) === v); }
+
+function screen(html, bg) {
+  stage.innerHTML = "";
+  const el = $(`<section class="screen">${html}</section>`);
+  if (bg) el.style.backgroundImage = `linear-gradient(rgba(0,0,40,.15),rgba(0,0,40,.15)), url("${bg}")`;
+  stage.appendChild(el); return el;
+}
+function modal(html, buttons) {
+  const m = $(`<div class="modal"><div class="box">${html}<div class="actions" style="justify-content:center"></div></div></div>`);
+  const a = m.querySelector(".actions");
+  (buttons || [{t:"OK", c:"green"}]).forEach(b => {
+    const bt = $(`<button class="btn ${b.c||""}">${b.t}</button>`);
+    bt.onclick = () => { m.remove(); b.f && b.f(); }; a.appendChild(bt);
+  });
+  stage.appendChild(m); return m;
+}
+
+/* ===================== TITLE & STORY ===================== */
+function showTitle() {
+  S.screen = "title"; save();
+  const saved = S.m > 0;
+  const el = screen(`
+    <div style="position:absolute;left:0;right:0;top:40px"><h1 class="big">Operation Save Christmas</h1></div>
+    <div class="glass" style="position:absolute;left:150px;top:180px;width:900px;font-size:29px;line-height:1.3">
+      December 23rd, a Christmas market somewhere in Europe. Santa has fallen out of his sleigh while out on a training run
+      and hit his head. It's a disaster: he no longer speaks or understands English and thinks he is living in different
+      periods throughout History! Mrs Claus and the elves are counting on you to find Santa but first you must find the
+      serum that will help cure him. <b>Hurry, it's nearly Christmas!</b>
+    </div>
+    <div style="position:absolute;left:0;right:0;bottom:40px;display:flex;justify-content:center;gap:18px" id="tb"></div>`, BG.title);
+  const tb = el.querySelector("#tb");
+  if (saved) {
+    const c = $(`<button class="btn green">Continue the mission ➜</button>`); c.onclick = () => showMap(); tb.appendChild(c);
+    const n = $(`<button class="btn ghost">Start a new game</button>`);
+    n.onclick = () => modal(`<h3>Start again?</h3>This will wipe this group's progress.`, [
+      {t:"Yes, start again", c:"", f:()=>{ S={m:0,notes:[],screen:"title"}; save(); showLetter(); }}, {t:"No, go back", c:"blue"}]);
+    tb.appendChild(n);
+  } else {
+    const b = $(`<button class="btn green">Start the mission ➜</button>`); b.onclick = showLetter; tb.appendChild(b);
+  }
+}
+
+function showLetter() {
+  const el = screen(`
+    <div style="position:absolute;left:170px;top:40px;width:860px;height:595px;background:var(--paper);border-radius:10px;
+      box-shadow:0 10px 40px rgba(0,0,0,.5);padding:30px 50px;font-size:23px;line-height:1.38;color:#2a2a2a;
+      background-image:repeating-linear-gradient(transparent 0 33px,#e6e9f2 33px 34px);">
+      <div style="font-family:'Mountains of Christmas',serif;font-size:42px;color:var(--red);margin-bottom:6px">A message from Mrs Claus ✉️</div>
+      Dear Detectives,<br><br>
+      Thank goodness you're here! Santa has disappeared somewhere in the Christmas market. Since his bump on the head
+      he can only speak <b>French</b>, and he keeps talking about Victorians, Tudors and the Second World War!<br><br>
+      The elves have hidden the ingredients for the <b>cure</b> all around the market. At every stall there is a challenge.
+      Solve it and you will be told where to go next. Some answers are clues for the very last lock, so
+      <b>remember everything</b>; your <b>detective notebook 📓</b> will help.<br><br>
+      Please hurry: the sleigh leaves on Christmas Eve!<br>
+      <span style="font-family:'Mountains of Christmas',serif;font-size:34px;color:var(--red)">Mrs Claus</span>
+    </div>
+    <div style="position:absolute;right:40px;bottom:30px" id="go"></div>`, BG.title);
+  const b = $(`<button class="btn green">To the market ➜</button>`); b.onclick = showMap; el.querySelector("#go").appendChild(b);
+}
+
+/* ===================== THE MARKET MAP ===================== */
+let wrongClicks = 0;
+function showMap() {
+  S.screen = "map"; save();
+  if (S.m >= MISSIONS.length) return showSerum();
+  const mission = MISSIONS[S.m];
+  const el = screen(``);
+  el.style.background = "#0b1a4a";
+  TILES.forEach((t, i) => {
+    const done = MISSIONS.findIndex(m => m.at === t.id) > -1 && MISSIONS.findIndex(m => m.at === t.id) < S.m;
+    const b = $(`<button class="tile ${done?"done":""}" aria-label="${t.name}">
+       <img src="${IMG(t.f)}" alt="${t.name}"><div class="fallback"><span>${t.e}</span>${t.name}</div><div class="tick">✓</div></button>`);
+    Object.assign(b.style, {left:t.x+"px", top:t.y+"px", width:t.w+"px", height:t.h+"px", zIndex:i+1});
+    b.querySelector("img").onerror = () => b.classList.add("noimg");
+    b.onclick = () => clickTile(t);
+    el.appendChild(b);
+  });
+  el.appendChild($(`<div id="banner"><small>Mission ${S.m+1} of ${MISSIONS.length}</small>${mission.banner}</div>`));
+  const tools = $(`<div id="mapTools"></div>`);
+  const nb = $(`<button class="btn blue small">📓 Notebook</button>`); nb.onclick = showNotebook;
+  const hb = $(`<button class="btn ghost small">💡 Hint</button>`); hb.onclick = () => toast("🧝", MISSIONS[S.m].hint);
+  tools.append(hb, nb); el.appendChild(tools);
+  el.appendChild($(`<div id="toast"></div>`));
+}
+let toastTimer;
+function toast(face, text) {
+  const t = document.getElementById("toast"); if (!t) return;
+  t.innerHTML = `<span class="face">${face}</span><span>${text}</span>`;
+  t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+const NOPE = ["Pas ici ! Santa isn't here.", "Non, non, non ! Try somewhere else.", "Oh là là ! Wrong place, detective.",
+              "No entry! This stall is closed.", "Pas de Père Noël ici ! Keep looking."];
+function clickTile(t) {
+  const target = MISSIONS[S.m].at;
+  const doneIdx = MISSIONS.findIndex(m => m.at === t.id);
+  if (t.id === target) { wrongClicks = 0; openChallenge(t.id); return; }
+  if (doneIdx > -1 && doneIdx < S.m) { toast("✅", `You've already solved ${t.name}!`); return; }
+  wrongClicks++;
+  toast("🧝‍♂️⛔", NOPE[Math.floor(Math.random()*NOPE.length)] + (wrongClicks >= 3 ? `<br><small style="font-weight:600">Stuck? Press 💡 Hint.</small>` : ""));
+}
+
+function showNotebook() {
+  const items = S.notes.length ? S.notes.map(n => `<li>${n}</li>`).join("") : "<li><i>Nothing yet. Solve a challenge to collect clues!</i></li>";
+  modal(`<h3>📓 Detective notebook</h3><ul class="notes">${items}</ul>`, [{t:"Close", c:"blue"}]);
+}
+
+/* ===================== CHALLENGE PANEL ===================== */
+function panel(title, stepText) {
+  const o = $(`<div class="overlay"><div class="panel"><header><h2>${title}</h2>${stepText?`<span class="step">${stepText}</span>`:""}
+      <button class="x">✕ Back to the market</button></header><div class="body"></div></div></div>`);
+  o.querySelector(".x").onclick = () => o.remove();
+  stage.appendChild(o);
+  return o;
+}
+function finish(o, html, notes) {
+  (notes||[]).forEach(note);
+  S.m++; save();
+  o.remove();
+  confettiBurst(60);
+  modal(`<h3>Bravo !</h3>${html}`, [{t:"Back to the market ➜", c:"green", f:showMap}]);
+}
+
+/* ----- Generic: click-to-match ----- */
+function matchUI(container, pairs, onDone, leftRender) {
+  const wrap = $(`<div class="match"><div class="col L"></div><div class="col R"></div></div>`);
+  const L = wrap.querySelector(".L"), R = wrap.querySelector(".R");
+  let sel = null, left = pairs.length;
+  const mk = (i, side, html) => {
+    const c = $(`<div class="card" data-i="${i}" data-side="${side}">${html}</div>`);
+    c.onclick = () => {
+      if (c.classList.contains("ok")) return;
+      if (side === "L" && leftRender && leftRender.onClick) leftRender.onClick(pairs[i]);
+      if (!sel || sel.dataset.side === side) { if (sel) sel.classList.remove("sel"); sel = c; c.classList.add("sel"); return; }
+      if (sel.dataset.i === c.dataset.i) {
+        [sel, c].forEach(x => { x.classList.remove("sel"); x.classList.add("ok"); });
+        sel = null; if (--left === 0) setTimeout(onDone, 400);
+      } else {
+        [sel, c].forEach(x => { x.classList.remove("sel","bad"); void x.offsetWidth; x.classList.add("bad"); });
+        sel = null;
+      }
+    };
+    return c;
+  };
+  shuffle(pairs.map((p,i)=>i)).forEach(i => L.appendChild(mk(i, "L", leftRender ? leftRender.html(pairs[i]) : pairs[i].a)));
+  shuffle(pairs.map((p,i)=>i)).forEach(i => R.appendChild(mk(i, "R", pairs[i].b)));
+  container.appendChild(wrap);
+}
+
+/* ----- Generic: typed questions ----- */
+function quizUI(container, qs, onDone, opts={}) {
+  const box = $(`<div></div>`);
+  qs.forEach((q, i) => {
+    const r = $(`<div class="q"><div class="n">${i+1}</div><div>${q.q}${q.hint?`<div class="hint">💡 <b>Clue</b> (click)</div>`:""}</div>
+      <input type="text" autocomplete="off" spellcheck="false" placeholder="${q.ph||"Type your answer"}"><div class="mark"></div></div>`);
+    const h = r.querySelector(".hint"); if (h) h.onclick = () => { h.innerHTML = "💡 " + q.hint; };
+    const inp = r.querySelector("input");
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    box.appendChild(r);
+  });
+  const act = $(`<div class="actions"><button class="btn green">Check my answers</button><span class="msg"></span></div>`);
+  box.appendChild(act); container.appendChild(box);
+  const msg = act.querySelector(".msg");
+  function check() {
+    let right = 0;
+    [...box.querySelectorAll(".q")].forEach((r, i) => {
+      const inp = r.querySelector("input"), mark = r.querySelector(".mark");
+      if (!inp.value.trim()) { inp.classList.remove("ok","bad"); mark.textContent = ""; return; }
+      const ok = matches(inp.value, qs[i].a, qs[i].opts || opts);
+      inp.classList.toggle("ok", ok); inp.classList.toggle("bad", !ok); mark.textContent = ok ? "✅" : "❌";
+      if (ok) { inp.readOnly = true; right++; }
+    });
+    if (right === qs.length) { msg.className = "msg ok"; msg.textContent = "All correct!"; act.querySelector("button").disabled = true; setTimeout(onDone, 600); }
+    else { msg.className = "msg bad"; msg.textContent = `${right} out of ${qs.length} correct. Keep trying!`; }
+  }
+  act.querySelector("button").onclick = check;
+  return box;
+}
+
+/* ===================== ICONS FOR THE PICTURE MATCH ===================== */
+const ICON = {
+  gui: `<svg viewBox="0 0 60 60"><path d="M30 8 L30 30" stroke="#6b4b2a" stroke-width="3"/><ellipse cx="18" cy="34" rx="14" ry="6" fill="#4caf50" transform="rotate(-30 18 34)"/><ellipse cx="42" cy="34" rx="14" ry="6" fill="#43a047" transform="rotate(30 42 34)"/><ellipse cx="22" cy="46" rx="12" ry="5" fill="#66bb6a" transform="rotate(-60 22 46)"/><ellipse cx="38" cy="46" rx="12" ry="5" fill="#388e3c" transform="rotate(60 38 46)"/><circle cx="30" cy="34" r="4" fill="#f5f5f5" stroke="#bbb"/><circle cx="25" cy="38" r="3.5" fill="#f5f5f5" stroke="#bbb"/><circle cx="35" cy="38" r="3.5" fill="#f5f5f5" stroke="#bbb"/><path d="M24 8 q6 6 12 0" stroke="#d62839" stroke-width="4" fill="none"/></svg>`,
+  guirlande: `<svg viewBox="0 0 60 60"><path d="M4 18 Q16 40 30 22 T56 22" stroke="#c9a400" stroke-width="9" fill="none" stroke-dasharray="2 2"/><path d="M4 18 Q16 40 30 22 T56 22" stroke="#ffd54f" stroke-width="4" fill="none"/><path d="M4 40 Q16 58 30 42 T56 42" stroke="#9c27b0" stroke-width="9" fill="none" stroke-dasharray="2 2"/><path d="M4 40 Q16 58 30 42 T56 42" stroke="#e1bee7" stroke-width="3" fill="none"/></svg>`,
+  buche: `<svg viewBox="0 0 60 60"><rect x="6" y="22" width="44" height="22" rx="10" fill="#5d3a1a"/><ellipse cx="50" cy="33" rx="7" ry="11" fill="#8d5a2b"/><ellipse cx="50" cy="33" rx="4" ry="7" fill="none" stroke="#5d3a1a" stroke-width="1.5"/><path d="M10 26 q8 -4 16 0 t16 0" stroke="#3e2410" stroke-width="2" fill="none"/><path d="M8 22 q10 -6 20 -2 t22 2" stroke="#fff" stroke-width="3" fill="none"/><circle cx="20" cy="18" r="3" fill="#d62839"/><ellipse cx="25" cy="17" rx="4" ry="2" fill="#2e7d32"/></svg>`,
+  sucre: `<svg viewBox="0 0 60 60"><path d="M34 56 V22 a10 10 0 0 0 -20 0" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M34 56 V22 a10 10 0 0 0 -20 0" stroke="#d62839" stroke-width="9" fill="none" stroke-dasharray="5 5" stroke-linecap="butt"/><path d="M34 56 V22 a10 10 0 0 0 -20 0" stroke="#00000020" stroke-width="9.5" fill="none" stroke-linecap="round"/></svg>`,
+};
+
+/* ===================== 1. SNOWMAN – CHRISTMAS VOCABULARY ===================== */
+const VOCAB_PICS = [
+  {a:`<span class="emoji">🎅</span>`, b:"le Père Noël"}, {a:`<span class="emoji">🎄</span>`, b:"le sapin"},
+  {a:`<span class="emoji">🧝</span>`, b:"le lutin"}, {a:ICON.gui, b:"le gui"}, {a:ICON.guirlande, b:"la guirlande"},
+  {a:`<span class="emoji">🎁</span>`, b:"le cadeau"}, {a:`Christmas Eve`, b:"le réveillon"}, {a:ICON.buche, b:"la bûche de Noël"},
+  {a:ICON.sucre, b:"le sucre d'orge"}, {a:`<span class="emoji">🛷</span>`, b:"le traîneau"}, {a:`<span class="emoji">🦌</span>`, b:"le renne"},
+  {a:`<span class="emoji">⭐</span>`, b:"l'étoile"},
+];
+const VOCAB_SOUNDS = [
+  ["le Père Noël","Father Christmas"],["le sapin","Christmas tree"],["la guirlande","tinsel"],["le gui","mistletoe"],
+  ["l'étoile","star"],["le cadeau","present"],["le renne","reindeer"],["le traîneau","sleigh"],["le sucre d'orge","candy cane"],
+  ["le réveillon","Christmas Eve"],["la bûche de Noël","Yule log"],["le lutin","elf"],
+];
+let frVoice = null;
+function pickVoice(){ try{ const v = speechSynthesis.getVoices(); frVoice = v.find(x=>/^fr(-|_)FR/i.test(x.lang)) || v.find(x=>/^fr/i.test(x.lang)) || null; }catch(e){} }
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(t) {
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; if (frVoice) u.voice = frVoice; u.rate = .85; speechSynthesis.speak(u); } catch(e) {}
+}
+function chSnowman() {
+  const o = panel("⛄ Christmas vocabulary", "Task 1 of 3"); const body = o.querySelector(".body"); const step = o.querySelector(".step");
+  body.innerHTML = `<div class="task">You must complete all three tasks to move on. Make sure you try to <b>memorise the vocab</b>: you are going to need it!</div>
+    <p><b>Picture match:</b> click a picture, then click the French word that goes with it.</p>`;
+  matchUI(body, VOCAB_PICS, () => modal(`<h3>Fantastique !</h3>Do you think you can remember these words?`, [{t:"Task 2 ➜", c:"green", f:task2}]));
+  function task2() {
+    step.textContent = "Task 2 of 3";
+    const canSpeak = "speechSynthesis" in window;
+    body.innerHTML = `<div class="task"><b>Listening match:</b> click a 🔊 card to hear the French word, then click its English meaning.
+      ${canSpeak ? "" : "<br><i>(This computer can't play sounds, so the French words are written on the cards.)</i>"}</div>`;
+    const pairs = VOCAB_SOUNDS.map(([fr,en]) => ({fr, b:en}));
+    matchUI(body, pairs, () => modal(`<h3>Bravo !</h3>You are nailing this!`, [{t:"Task 3 ➜", c:"green", f:task3}]),
+      { html: p => canSpeak ? `<span class="emoji">🔊</span>` : `🔊 ${p.fr}`, onClick: p => say(p.fr) });
+    body.scrollTop = 0;
+  }
+  function task3() {
+    step.textContent = "Task 3 of 3";
+    body.innerHTML = `<div class="task"><b>Spelling test:</b> can you translate all these words into French?
+      Write just the word (no <i>le</i> or <i>la</i> in front). You don't need accents. Click 💡 for a clue if needed.</div>`;
+    quizUI(body, [
+      {q:"Santa", a:["pere noel"], hint:"P _ _ E &nbsp; N _ _ L"},
+      {q:"elf", a:["lutin"], hint:"L _ _ _ N"},
+      {q:"Christmas tree", a:["sapin"], hint:"S _ _ _ N"},
+      {q:"reindeer", a:["renne"], hint:"R _ _ _ E"},
+      {q:"present", a:["cadeau"], hint:"C _ _ _ _ U"},
+      {q:"star", a:["etoile"], hint:"E _ _ _ _ E"},
+      {q:"candy cane", a:["sucre d'orge","sucre dorge"], hint:"S _ _ _ E &nbsp; D' O _ _ E"},
+    ], () => finish(o, `Wow! Impressive memory and spelling!
+      <div class="clue">Now click on the <b>gingerbread hearts</b> to face the next challenge...</div>`), {article:true});
+  }
+}
+
+/* ===================== 2. GINGERBREAD HEARTS – SPOT THE DETAILS ===================== */
+function bgTree(cx, base) {
+  const p = (a) => a.map(v=>v.join(",")).join(" ");
+  const balls = [[-30,-20,"#e53935"],[22,-30,"#fdd835"],[-12,-60,"#1e88e5"],[16,-82,"#e53935"],[-6,-108,"#fdd835"],[30,-12,"#1e88e5"]];
+  const presents = [[-52,"#e53935","#fdd835"],[18,"#1e88e5","#fff"]];
+  return `<g>
+    <polygon points="${p([[cx-58,base],[cx+58,base],[cx,base-80]])}" fill="#1b5e20"/>
+    <polygon points="${p([[cx-46,base-48],[cx+46,base-48],[cx,base-122]])}" fill="#2e7d32"/>
+    <polygon points="${p([[cx-32,base-92],[cx+32,base-92],[cx,base-152]])}" fill="#388e3c"/>
+    ${balls.map(([dx,dy,c])=>`<circle cx="${cx+dx}" cy="${base+dy}" r="6" fill="${c}"/>`).join("")}
+    <text x="${cx}" y="${base-148}" font-size="26" text-anchor="middle">⭐</text>
+    ${presents.map(([dx,c,r])=>`<rect x="${cx+dx}" y="${base-14}" width="34" height="26" fill="${c}" stroke="#00000040"/><rect x="${cx+dx+14}" y="${base-14}" width="6" height="26" fill="${r}"/><rect x="${cx+dx}" y="${base-4}" width="34" height="5" fill="${r}"/>`).join("")}
+  </g>`;
+}
+function candyCane(x, y) {
+  const d = `M${x} ${y} v-58 a13 13 0 0 0 -26 0`;
+  return `<path d="${d}" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#d62839" stroke-width="10" fill="none" stroke-dasharray="7 7"/>`;
+}
+const SCENE = `<svg viewBox="0 0 800 450" style="width:100%;max-width:820px;border-radius:14px;display:block;margin:0 auto">
+  <defs><linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#14204d"/><stop offset="1" stop-color="#4a6bb5"/></linearGradient></defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  ${[[60,40],[180,90],[300,30],[470,60],[620,35],[740,80],[540,120],[120,160],[700,150]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5" fill="#fff" opacity=".8"/>`).join("")}
+  <circle cx="680" cy="70" r="30" fill="#fff8d0" opacity=".9"/>
+  <path d="M0 290 Q200 260 400 285 T800 280 V450 H0Z" fill="#eef4ff"/>
+  ${bgTree(105,300)}${bgTree(245,292)}${bgTree(560,292)}${bgTree(688,300)}
+  <!-- dancing tree -->
+  <ellipse cx="402" cy="425" rx="70" ry="10" fill="#00000025"/>
+  <line x1="388" y1="335" x2="372" y2="378" stroke="#6d4c2f" stroke-width="7" stroke-linecap="round"/>
+  <line x1="414" y1="335" x2="440" y2="372" stroke="#6d4c2f" stroke-width="7" stroke-linecap="round"/>
+  <rect x="348" y="374" width="40" height="30" fill="#e53935" stroke="#00000040"/><rect x="365" y="374" width="7" height="30" fill="#fdd835"/><rect x="348" y="386" width="40" height="6" fill="#fdd835"/>
+  <rect x="424" y="368" width="40" height="30" fill="#43a047" stroke="#00000040"/><rect x="441" y="368" width="7" height="30" fill="#fff"/><rect x="424" y="380" width="40" height="6" fill="#fff"/>
+  <path d="M352 258 L300 196" stroke="#6d4c2f" stroke-width="7" stroke-linecap="round"/><circle cx="298" cy="192" r="9" fill="#d62839"/>
+  <path d="M452 258 L506 188" stroke="#6d4c2f" stroke-width="7" stroke-linecap="round"/><circle cx="508" cy="184" r="9" fill="#d62839"/>
+  <polygon points="325,340 479,340 402,232" fill="#2e7d32"/>
+  <polygon points="338,280 466,280 402,176" fill="#388e3c"/>
+  <polygon points="356,222 448,222 402,118" fill="#43a047"/>
+  <polyline points="360,214 380,226 402,208 424,226 444,214" stroke="#8e24aa" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="342,272 368,288 402,266 436,288 462,272" stroke="#8e24aa" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="330,332 362,348 402,322 442,348 474,332" stroke="#8e24aa" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="388" cy="246" r="8" fill="#fff"/><circle cx="416" cy="246" r="8" fill="#fff"/><circle cx="390" cy="248" r="4" fill="#222"/><circle cx="418" cy="248" r="4" fill="#222"/>
+  <path d="M386 262 q16 14 32 0" stroke="#222" stroke-width="3.5" fill="#b71c1c"/>
+  <text x="402" y="126" font-size="34" text-anchor="middle">⭐</text>
+  <text x="300" y="150" font-size="30" fill="#fff">♪</text><text x="490" y="140" font-size="34" fill="#fff">♫</text><text x="520" y="230" font-size="26" fill="#fff">♪</text>
+  <!-- candy canes -->
+  ${candyCane(196,420)}${candyCane(522,430)}${candyCane(628,400)}
+  <!-- snowman -->
+  <circle cx="764" cy="400" r="38" fill="#fff" stroke="#c5d2ea" stroke-width="2"/>
+  <circle cx="764" cy="342" r="27" fill="#fff" stroke="#c5d2ea" stroke-width="2"/>
+  <circle cx="756" cy="336" r="3" fill="#222"/><circle cx="773" cy="336" r="3" fill="#222"/>
+  <polygon points="764,343 786,348 764,350" fill="#ff8f00"/>
+  <rect x="738" y="360" width="52" height="11" rx="5" fill="#d62839"/><rect x="776" y="364" width="11" height="32" rx="4" fill="#d62839"/>
+  <rect x="744" y="300" width="40" height="22" fill="#222"/><rect x="736" y="318" width="56" height="6" fill="#222"/>
+  <circle cx="764" cy="392" r="3" fill="#222"/><circle cx="764" cy="408" r="3" fill="#222"/>
+  <text x="30" y="430" font-size="22" fill="#5b6c90" font-weight="700">Vive le vent !</text>
+</svg>`;
+function chHearts() {
+  const o = panel("💝 Spot the details"); const body = o.querySelector(".body");
+  body.innerHTML = `<div class="task">The elves were dancing to <b>« Vive le vent »</b> (that's <i>Jingle Bells</i> in French!) when this picture was taken.
+    <b>Look carefully at the picture, especially the background.</b> When you are ready, the picture will be hidden and you must answer the questions from memory.</div>
+    <div id="sc">${SCENE}</div>
+    <div class="actions" style="justify-content:center"><button class="btn green" id="ready">I'm ready: hide the picture!</button></div>
+    <div id="qz"></div>`;
+  const sc = body.querySelector("#sc"), qz = body.querySelector("#qz");
+  body.querySelector("#ready").onclick = (e) => {
+    e.target.parentNode.remove(); sc.style.display = "none";
+    const peek = $(`<div class="actions"><button class="btn ghost small" style="color:var(--navy);border-color:var(--blue)">👀 Peek at the picture again</button></div>`);
+    peek.querySelector("button").onclick = () => { sc.style.display = sc.style.display === "none" ? "block" : "none"; };
+    qz.appendChild(peek);
+    quizUI(qz, [
+      {q:"How many candy canes?", a:["3"], ph:"a number"},
+      {q:"How many decorated trees in the background?", a:["4"], ph:"a number"},
+      {q:"What is the dancing Christmas tree wearing on its feet?", a:["presents","present","gifts","gift","boxes","presents on its feet","christmas presents","parcels"]},
+      {q:"What colour is the snowman's scarf?", a:["red"]},
+      {q:"What colour is the tinsel on the dancing tree?", a:["purple","violet"]},
+      {q:"How many presents are under the four trees in the background?", a:["8"], ph:"a number"},
+    ], () => finish(o, `You make a good detective!<div class="clue">On the market map, click on the <b>Ferris wheel</b>.</div>`), {num:true});
+  };
+}
+
+/* ===================== 3. FERRIS WHEEL – SANTA'S CODED LIST ===================== */
+const CIPHER = {a:"🎄",b:"🎅",c:"⭐",d:"🎁",e:"❄️",f:"🔔",g:"🦌",h:"⛄",i:"🕯️",j:"🍪",k:"🧦",l:"🎀",m:"🍭",n:"🛷",
+                o:"🧣",p:"🥧",q:"🧤",r:"🎶",s:"🌙",t:"🏠",u:"🍫",v:"🎻",w:"🐧",x:"🦉",y:"🍊",z:"👑"};
+const WISHES = [
+  {fr:"un vélo bleu et rouge", plain:"un velo bleu et rouge"},
+  {fr:"un téléphone portable", plain:"un telephone portable"},
+  {fr:"une console de jeux vidéo", plain:"une console de jeux video"},
+  {fr:"des patins à glace", plain:"des patins a glace"},
+  {fr:"un livre sur les dinosaures", plain:"un livre sur les dinosaures"},
+  {fr:"une boîte de Lego", plain:"une boite de lego"},
+  {fr:"un jeu de société", plain:"un jeu de societe"},
+];
+const CHILDREN = [
+  ["Julien","has asked for a mobile phone.",1], ["Anna","is passionate about dinosaurs.",4], ["Sophie","loves ice-skating.",3],
+  ["Baptiste","is a fan of board games.",6], ["Nathan","would like more Lego.",5], ["Marie","is hoping for a new bike.",0],
+  ["William","is always playing video games.",2],
+];
+const encode = s => s.split(" ").map(w => [...w].map(ch => CIPHER[ch]||ch).join("")).join('<span class="gap"></span>');
+function chFerris() {
+  const o = panel("🎡 Santa's secret list", "Part 1 of 2"); const body = o.querySelector(".body"); const step = o.querySelector(".step");
+  const key = Object.entries(CIPHER).map(([l,e]) => `<div>${e}<b>${l}</b></div>`).join("");
+  body.innerHTML = `<div class="task">The children's letters to Santa have been written in the elves' secret code! Use the key to decode each wish (in French), then type it in. Accents are not needed.</div>
+    <div class="key">${key}</div><div id="qz"></div>`;
+  quizUI(body.querySelector("#qz"), WISHES.map(w => ({q:`<span class="code">${encode(w.plain)}</span>`, a:[w.plain], ph:"Type the French words"})), part2);
+  function part2() {
+    step.textContent = "Part 2 of 2"; body.scrollTop = 0;
+    const opts = `<option value="">Choose…</option>` + WISHES.map((w,i)=>`<option value="${i}">${w.fr}</option>`).join("");
+    body.innerHTML = `<div class="task">Now match each wish with the child who asked for it. Read the clues carefully.</div>` +
+      CHILDREN.map(([n,clue],i) => `<div class="tcard" style="grid-template-columns:150px 1fr 320px 36px"><b style="font-size:24px">${n}</b><div>${n} ${clue}</div>
+        <select data-i="${i}">${opts}</select><div class="mark"></div></div>`).join("") +
+      `<div class="actions"><button class="btn green">Check</button><span class="msg"></span></div>`;
+    body.querySelector(".btn").onclick = () => {
+      let right = 0;
+      body.querySelectorAll("select").forEach(s => {
+        const ok = s.value !== "" && +s.value === CHILDREN[+s.dataset.i][2];
+        s.classList.toggle("ok", ok); s.classList.toggle("bad", s.value !== "" && !ok);
+        s.parentNode.querySelector(".mark").textContent = s.value === "" ? "" : ok ? "✅" : "❌"; if (ok) right++;
+      });
+      const m = body.querySelector(".msg");
+      if (right === CHILDREN.length) finish(o, `Santa's list is complete! <b>Keep a note of who asked for what</b>: you will need it later.
+         <div class="clue">Now click on the <b>Christmas tree</b>...</div>`,
+         ["<b>Santa's list:</b> " + CHILDREN.map(([n,,w]) => `${n}: ${WISHES[w].fr}`).join(" · ")]);
+      else { m.className = "msg bad"; m.textContent = `${right} out of ${CHILDREN.length} correct. Keep trying!`; }
+    };
+  }
+}
+
+/* ===================== 4. CHRISTMAS TREE – O CHRISTMAS TREE ===================== */
+function chTree() {
+  const o = panel("🎄 O Christmas Tree!"); const body = o.querySelector(".body");
+  body.innerHTML = `<div class="row"><div style="flex:1">
+    <div class="task">Read this carefully, then answer the questions underneath.</div>
+    <div style="background:#fff;border:2px solid #e1e5f2;border-radius:14px;padding:16px 22px;line-height:1.5;font-size:21px">
+      <h3 style="margin:0 0 6px;color:var(--green)">A short history of the Christmas tree</h3>
+      Long ago in <b>Germany</b>, people began bringing evergreen fir trees into their homes in the middle of winter. They decorated
+      them with apples, nuts, paper flowers and little candles, and the Christmas tree was born!<br><br>
+      The tradition came to England during the reign of <b>King George III</b>. His wife, <b>Queen Charlotte</b>, had grown up in
+      <b>Germany</b>, and in 1800 she put up a tree covered in sweets, fruit and toys for a children's party at Windsor.<br><br>
+      But it was <b>Queen Victoria</b> who made Christmas trees really popular. In 1848 a newspaper printed a picture of the royal
+      family gathered around their candle-lit tree, and soon every family in the country wanted a tree just like the Queen's!
+    </div></div><div style="font-size:150px;line-height:1;padding-top:60px">🎄</div></div><div id="qz" style="margin-top:14px"></div>`;
+  quizUI(body.querySelector("#qz"), [
+    {q:"Which country is the tree originally from?", a:["germany","deutschland","allemagne"]},
+    {q:"Which King brought the Christmas tree to England?", a:["george iii","george 3","george the third","king george iii","king george 3","king george the third","george the 3rd","king george the 3rd"], hint:"You need the correct Roman numeral."},
+    {q:"What country was this King's wife from?", a:["germany","deutschland","allemagne"]},
+    {q:"Which Queen made the Christmas tree popular?", a:["victoria","queen victoria"]},
+    {q:"Who was this Queen's husband? <i>(This isn't in the text!)</i>", a:["albert","prince albert"], hint:"Begins with A."},
+  ], () => finish(o, `<b>The name of the Queen's husband is essential for the last challenge. Remember it!</b>
+      <div class="clue">On the market map, click on the <b>gingerbread house</b>.</div>`, ["Queen Victoria's husband was <b>Albert</b>."]));
+}
+
+/* ===================== 5. GINGERBREAD HOUSE – SANTA'S MOVIE LIBRARY ===================== */
+const FILMS = [
+  {fr:"Maman, j'ai raté l'avion", t:"film", pat:"4 5", a:["home alone"]},
+  {fr:"L'étrange Noël de Monsieur Jack", t:"film", pat:"3 9 6 9", a:["the nightmare before christmas"]},
+  {fr:"La reine des neiges", t:"film", pat:"6", a:["frozen"]},
+  {fr:"Un chant de Noël", t:"film", pat:"1 9 5", a:["a christmas carol"]},
+  {fr:"Vive le vent", t:"song", pat:"6 5", a:["jingle bells"]},
+  {fr:"Douce nuit", t:"song", pat:"6 5", a:["silent night"]},
+  {fr:"Mon beau sapin", t:"song", pat:"1 9 4", a:["o christmas tree","oh christmas tree"]},
+  {fr:"Noël blanc", t:"song", pat:"5 9", a:["white christmas"]},
+];
+const blanks = p => p.split(" ").map(n => "_ ".repeat(+n).trim()).join("&nbsp;&nbsp;&nbsp;");
+function chGbhouse() {
+  const o = panel("🏠 Santa's Christmas movie library", "Part 1 of 2"); const body = o.querySelector(".body"); const step = o.querySelector(".step");
+  body.innerHTML = `<div class="task"><b>Help!!</b> All of Santa's Christmas movies and songs are now in French... Can you guess these classic Christmas songs and films from their French titles? Type the English titles.</div><div id="qz"></div>`;
+  quizUI(body.querySelector("#qz"), FILMS.map(f => ({q:`<b>${f.fr}</b> <small>(${f.t})</small><div class="hint" style="cursor:default;letter-spacing:1px">${blanks(f.pat)}</div>`, a:f.a, ph:"English title"})), part2);
+  function part2() {
+    step.textContent = "Part 2 of 2";
+    const list = FILMS.map(f => `<li>${f.a[0].replace(/\b\w/g, c => c.toUpperCase())}</li>`).join("");
+    body.innerHTML = `<div class="task">Brilliant! Here are the English titles:</div><ol style="columns:2;font-size:22px;font-weight:600">${list}</ol><div id="qz"></div>`;
+    quizUI(body.querySelector("#qz"), [{q:"How many times does the letter <b>A</b> appear in the English titles?", a:["8"], ph:"a number"}],
+      () => finish(o, `Well counted!<div class="clue">Now, on the market map, click on the <b>merry-go-round</b>.</div>`,
+        ["The letter A appears <b>8</b> times in the English film and song titles."]), {num:true});
+  }
+}
+
+/* ===================== 6. MERRY-GO-ROUND – HISTORY CHRISTMAS TIMELINE ===================== */
+const PERIODS = ["1000–1200","1200–1485","1485–1601","1647","1714–1820","1837–1901","1914–1918","1939–1945","1970–1980","2020"];
+const TIMELINE = [
+  {e:"📜", d:"A colourful Christmas greeting in very old lettering: musicians in bright tunics and a jester sing “God bless ye master of this house”.", p:"1000–1200"},
+  {e:"🔥", d:"Masked mummers in costumes carry flaming torches through the dark to go wassailing.", p:"1200–1485"},
+  {e:"🐗", d:"A grand banquet in a candle-lit hall: a boar's head is carried in on a platter, decorated with greenery.", p:"1485–1601"},
+  {e:"🚫", d:"A “PUBLICK NOTICE”: celebrating Christmas is FORBIDDEN, with a fine of five shillings!", p:"1647", h:"Someone banned Christmas."},
+  {e:"🕯️", d:"An elegant candle-lit dinner table; ladies wear long, high-waisted gowns.", p:"1714–1820", h:"Jane Austen"},
+  {e:"👑", d:"An engraving of the royal family gathered around a tall Christmas tree covered in candles.", p:"1837–1901"},
+  {e:"🤝", d:"Soldiers from both sides meet in no man's land on Christmas Day and shake hands.", p:"1914–1918", h:"First World War"},
+  {e:"😷", d:"A couple kiss under the mistletoe, both wearing gas masks and tin helmets!", p:"1939–1945"},
+  {e:"📺", d:"A cosy living room with a big new colour television next to the Christmas tree.", p:"1970–1980", h:"When was there a colour television and the chopper bike around?"},
+  {e:"🎅", d:"Santa hands out presents while wearing a face mask.", p:"2020"},
+];
+function chCarousel() {
+  const o = panel("🎠 History Christmas timeline"); const body = o.querySelector(".body");
+  const opts = `<option value="">When?</option>` + PERIODS.map(p => `<option>${p}</option>`).join("");
+  body.innerHTML = `<div class="task">Poor Santa thinks he is living in different periods of History! Put each Christmas scene in the right place on the timeline.
+    Some are a date range; some have just <b>one</b> specific date.</div>` +
+    shuffle(TIMELINE).map(t => `<div class="tcard" data-p="${t.p}"><div class="pic">${t.e}</div><div>${t.d}${t.h?`<small>💡 ${t.h}</small>`:""}</div>
+       <select>${opts}</select><div class="mark"></div></div>`).join("") +
+    `<div class="actions"><button class="btn green">Check my timeline</button><span class="msg"></span></div>`;
+  body.querySelector(".btn").onclick = () => {
+    let right = 0;
+    body.querySelectorAll(".tcard").forEach(c => {
+      const s = c.querySelector("select"), ok = s.value === c.dataset.p;
+      s.classList.toggle("ok", ok); s.classList.toggle("bad", s.value !== "" && !ok);
+      c.querySelector(".mark").textContent = s.value === "" ? "" : ok ? "✅" : "❌"; if (ok) right++;
+    });
+    const m = body.querySelector(".msg");
+    if (right === TIMELINE.length) finish(o, `Congratulations! Your code is the date that <b>Oliver Cromwell banned Christmas</b>:
+        <div style="font-size:60px;font-weight:700;color:var(--red)">1647</div><div class="clue">Now click on the <b>Glühwein</b> (mulled wine).</div>`,
+        ["Oliver Cromwell banned Christmas in <b>1647</b>."]);
+    else { m.className = "msg bad"; m.textContent = `${right} out of ${TIMELINE.length} correct. Keep trying!`; }
+  };
+}
+
+/* ===================== 7. GLÜHWEIN – CHRISTMAS CROSSWORD ===================== */
+const CW = [ // [answer, row, col, direction, clue]
+  ["FATHERCHRISTMAS",9,1,"A","Another name for Santa Claus (6,9)"],
+  ["FROSTY",9,1,"D","Famous snowman (6)"],
+  ["NOEL",7,5,"D","“The First ----” (4)"],
+  ["MINCEPIES",1,11,"D","Very popular Christmas tarts (5,4)"],
+  ["SECRETSANTA",0,3,"D","What every tutor group does to send presents (6,5)"],
+  ["TREE",8,9,"D","Green object we decorate at Christmas (4)"],
+  ["ELVES",5,15,"D","Santa's helpers (5)"],
+  ["BAUBLES",5,6,"A","Tree decorations (7)"],
+  ["ANGEL",9,14,"D","Announced the birth of Jesus to Mary and Joseph and the shepherds (5)"],
+  ["HOLLY",13,11,"A","“Deck the halls with boughs of -----” (5)"],
+  ["STAR",12,1,"A","Object placed on top of the tree (4)"],
+  ["DECEMBRE",7,7,"D","The month of Christmas in French (8)"],
+  ["CAROL",2,3,"A","Christmas song (5)"],
+  ["ROUGE",11,11,"A","Colour of Rudolph's nose, in French (5)"],
+  ["CARD",13,5,"A","A Victorian invention, not a tree, that boosted the postal system (4)"],
+  ["SLEIGH",0,3,"A","What Santa drives (6)"],
+  ["COMET",1,9,"A","One of Santa's reindeer (5) – begins with a C"],
+  ["SILENT",4,0,"A","“------ Night” (6)"],
+  ["DONKEY",3,9,"A","An animal in the Nativity story (6)"],
+  ["IVY",7,11,"A","“The Holly and the ---” (3)"],
+];
+function chGluhwein() {
+  const o = panel("☕ Christmas crossword", "Part 1 of 2"); const body = o.querySelector(".body"); const step = o.querySelector(".step");
+  const H = 15, W = 16, cells = {}, starts = {};
+  CW.forEach(([w,r,c,d]) => { [...w].forEach((ch,i) => { const k = d==="A" ? `${r},${c+i}` : `${r+i},${c}`; cells[k] = ch; }); });
+  // standard numbering
+  let n = 0; const num = {};
+  for (let r=0;r<H;r++) for (let c=0;c<W;c++) if (CW.some(([w,rr,cc]) => rr===r && cc===c)) num[`${r},${c}`] = ++n;
+  const words = CW.map(([w,r,c,d,clue]) => ({w,r,c,d,clue,n:num[`${r},${c}`], keys:[...w].map((_,i)=> d==="A"?`${r},${c+i}`:`${r+i},${c}`)}));
+  body.innerHTML = `<div class="task" style="margin-bottom:10px">Solve the crossword! Click a clue (or a square) and type. Spaces are left out of two-word answers. Press <b>Check</b> to see which letters are wrong.</div>
+    <div class="row"><div><div class="cw" style="grid-template-columns:repeat(${W},30px)"></div>
+      <div class="actions"><button class="btn green small" id="chk">Check</button><button class="btn ghost small" id="rev" style="color:var(--navy);border-color:var(--blue)">💡 Reveal a letter</button><span class="msg"></span></div></div>
+      <div class="clues" style="flex:1"></div></div>`;
+  const grid = body.querySelector(".cw"), inputs = {};
+  for (let r=0;r<H;r++) for (let c=0;c<W;c++) {
+    const k = `${r},${c}`;
+    if (!cells[k]) { grid.appendChild($(`<div class="c"></div>`)); continue; }
+    const d = $(`<div class="c on">${num[k]?`<span class="num">${num[k]}</span>`:""}<input maxlength="1" data-k="${k}" aria-label="square"></div>`);
+    grid.appendChild(d); inputs[k] = d.querySelector("input");
+  }
+  const cl = body.querySelector(".clues");
+  ["A","D"].forEach(dir => {
+    cl.appendChild($(`<h4>${dir==="A"?"Across":"Down"}</h4>`));
+    words.filter(w=>w.d===dir).sort((a,b)=>a.n-b.n).forEach(w => {
+      const el = $(`<div><b>${w.n}.</b> ${w.clue}</div>`); w.el = el; el.onclick = () => { activate(w); inputs[w.keys.find(k=>!inputs[k].value)||w.keys[0]].focus(); }; cl.appendChild(el);
+    });
+  });
+  let cur = null, curKey = null;
+  function activate(w) {
+    cur = w; Object.values(inputs).forEach(i => i.parentNode.classList.remove("hl"));
+    words.forEach(x => x.el.classList.toggle("act", x === w));
+    w.keys.forEach(k => inputs[k].parentNode.classList.add("hl"));
+  }
+  Object.entries(inputs).forEach(([k, inp]) => {
+    inp.addEventListener("focus", () => {
+      Object.values(inputs).forEach(i => i.parentNode.classList.remove("cur")); inp.parentNode.classList.add("cur");
+      if (!cur || !cur.keys.includes(k)) { const w = words.find(w=>w.keys.includes(k) && w.d===(cur?cur.d:"A")) || words.find(w=>w.keys.includes(k)); activate(w); }
+      curKey = k;
+    });
+    inp.addEventListener("click", () => { // clicking an active crossing square switches direction
+      const both = words.filter(w=>w.keys.includes(k)); if (both.length === 2 && cur && cur.keys.includes(k) && document.activeElement === inp && inp.dataset.clicked) activate(both.find(w=>w!==cur));
+      inp.dataset.clicked = 1;
+    });
+    inp.addEventListener("blur", () => { delete inp.dataset.clicked; });
+    inp.addEventListener("input", () => {
+      inp.value = inp.value.replace(/[^a-z]/gi,"").slice(-1).toUpperCase(); inp.parentNode.classList.remove("bad");
+      if (inp.value && cur) { const i = cur.keys.indexOf(k); if (i > -1 && i < cur.keys.length-1) inputs[cur.keys[i+1]].focus(); }
+      markSolved();
+    });
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Backspace" && !inp.value && cur) { const i = cur.keys.indexOf(k); if (i > 0) { e.preventDefault(); const p = inputs[cur.keys[i-1]]; p.value = ""; p.focus(); } }
+      const mv = {ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key];
+      if (mv) { e.preventDefault(); const [r,c] = k.split(",").map(Number); const nk = `${r+mv[0]},${c+mv[1]}`;
+        if (inputs[nk]) { const w = words.find(w=>w.keys.includes(nk) && w.d===(mv[0]?"D":"A")); if (w) activate(w); inputs[nk].focus(); } }
+    });
+  });
+  function markSolved() {
+    let all = true;
+    words.forEach(w => { const ok = w.keys.every(k => inputs[k].value === cells[k]); w.el.classList.toggle("solved", ok); if (!ok) all = false; });
+    if (all) { body.querySelector(".msg").className = "msg ok"; body.querySelector(".msg").textContent = "Crossword complete!";
+      Object.values(inputs).forEach(i => { i.readOnly = true; i.parentNode.classList.add("good"); }); setTimeout(part2, 900); }
+    return all;
+  }
+  body.querySelector("#chk").onclick = () => {
+    let wrong = 0, empty = 0;
+    Object.entries(inputs).forEach(([k,i]) => { if (!i.value) empty++; else if (i.value !== cells[k]) { wrong++; i.parentNode.classList.add("bad"); } });
+    if (markSolved()) return;
+    const m = body.querySelector(".msg"); m.className = "msg bad";
+    m.textContent = wrong ? `${wrong} letter${wrong>1?"s are":" is"} wrong (in red).` : `No mistakes so far, ${empty} square${empty>1?"s":""} still to fill!`;
+  };
+  body.querySelector("#rev").onclick = () => {
+    const k = (curKey && inputs[curKey].value !== cells[curKey]) ? curKey : (cur ? cur.keys.find(k => inputs[k].value !== cells[k]) : null);
+    if (!k) { body.querySelector(".msg").textContent = "Click a square or clue first."; return; }
+    inputs[k].value = cells[k]; inputs[k].parentNode.classList.remove("bad"); markSolved();
+  };
+  let p2 = false;
+  function part2() {
+    if (p2) return; p2 = true; step.textContent = "Part 2 of 2";
+    const box = $(`<div style="margin-top:16px"><div class="task">🎉 Well done! <b>The digit you need is the number of gifts given to Baby Jesus by the magi (wise men).</b></div></div>`);
+    body.appendChild(box);
+    quizUI(box, [{q:"How many gifts did the wise men bring?", a:["3"], ph:"a number"}],
+      () => finish(o, `Gold, frankincense and myrrh: <b>3 gifts</b>!<div class="clue">Click on the <b>stalls</b> for your next challenge.</div>`,
+        ["The wise men brought <b>3</b> gifts (gold, frankincense and myrrh)."]), {num:true});
+    box.scrollIntoView({behavior:"smooth"});
+  }
+}
+
+/* ===================== 8. STALLS – THE FINAL CLUE ===================== */
+function chStalls() {
+  const o = panel("🛖 The final clue"); const body = o.querySelector(".body");
+  body.innerHTML = `<div style="max-width:880px;margin:0 auto;background:#fff;border:3px solid var(--gold);border-radius:16px;padding:20px 30px;font-size:23px;line-height:1.5">
+    <b>Fantastic! You now have everything you need to unlock the serum to cure Santa:</b>
+    <ul>
+      <li>The <b>first</b> digit is the number of letters in Queen Victoria's husband's name</li>
+      <li>The <b>second</b> digit is the first number of the date when Oliver Cromwell banned Christmas</li>
+      <li>The <b>third</b> digit is the number of letters in the name of the child who asked for a games console</li>
+      <li>The <b>fourth</b> digit is the number of gifts that the wise men brought to Baby Jesus</li>
+      <li>The <b>last</b> digit is the number of As in the English film and song titles</li>
+    </ul>
+    Once you have the code, click on the <b>baubles</b> to find the safe and unlock it.</div>
+    <div class="actions" style="justify-content:center"><button class="btn blue" id="nb">📓 Open my notebook</button><button class="btn green" id="ok">Got it! ➜</button></div>`;
+  body.querySelector("#nb").onclick = showNotebook;
+  body.querySelector("#ok").onclick = () => finish(o, `Work out the five digits, then go to the safe.<div class="clue">Click on the <b>baubles</b> to find the safe.</div>`,
+    ["<b>Final clue:</b> 1st digit = letters in Queen Victoria's husband's name · 2nd = first number of the date Christmas was banned · 3rd = letters in the name of the child who asked for a games console · 4th = gifts from the wise men · 5th = number of As in the English titles."]);
+}
+
+/* ===================== 9. BAUBLES – THE SAFE ===================== */
+function chBaubles() {
+  const o = panel("🔴 The safe"); const body = o.querySelector(".body");
+  body.innerHTML = `<p class="center" style="margin-top:0">Hidden behind the baubles is a safe! Type the <b>five-digit code</b> to open it.</p>
+    <div class="safe"><div class="display">${"<span></span>".repeat(5)}</div><div class="keys">
+    ${[7,8,9,4,5,6,1,2,3].map(n=>`<button>${n}</button>`).join("")}<button class="clr">⌫</button><button>0</button><button class="go">✔</button></div></div>
+    <p class="center msg" style="min-height:30px"></p>
+    <div class="actions" style="justify-content:center"><button class="btn blue small" id="nb">📓 Notebook</button></div>`;
+  body.querySelector("#nb").onclick = showNotebook;
+  let code = ""; const spans = body.querySelectorAll(".display span"), safe = body.querySelector(".safe"), msg = body.querySelector(".msg");
+  const show = () => spans.forEach((s,i) => s.textContent = code[i] || "");
+  body.querySelectorAll(".keys button").forEach(b => b.onclick = () => {
+    if (b.classList.contains("clr")) code = code.slice(0,-1);
+    else if (b.classList.contains("go")) {
+      if (code === SAFE_CODE) { o.remove(); S.m = MISSIONS.length; save(); showSerum(); return; }
+      safe.classList.remove("shake"); void safe.offsetWidth; safe.classList.add("shake");
+      msg.className = "center msg bad"; msg.textContent = code.length < 5 ? "The code has five digits." : "Code incorrect! Check your notebook and try again.";
+      code = "";
+    } else if (code.length < 5) code += b.textContent;
+    show();
+  });
+}
+
+/* ===================== SERUM FOUND ===================== */
+function showSerum() {
+  S.screen = "serum"; save();
+  const el = screen(`<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,#2ee59d55,transparent 60%),linear-gradient(#0a1440,#123a6e)"></div>
+    <div style="position:absolute;left:0;right:0;top:70px;text-align:center;color:#fff">
+      <div style="font-size:120px">🧪✨</div>
+      <h1 class="big" style="font-size:64px">Well done, you have found<br>the serum for Santa!</h1>
+      <p style="font-size:30px;font-weight:700">Please take these mince pies 🥧 to him when you find him.</p>
+    </div><div style="position:absolute;left:0;right:0;bottom:50px;text-align:center" id="go"></div>`);
+  snow(el, 40);
+  const b = $(`<button class="btn green">Find Santa ➜</button>`); b.onclick = showDraw; el.querySelector("#go").appendChild(b);
+}
+
+/* ===================== DRAW SANTA ===================== */
+const DRAW = [
+  {fr:"Dessine un grand cercle pour le visage.", en:"Draw a big circle for the face."},
+  {fr:"Dessine un chapeau en forme de triangle sur la tête.", en:"Draw a triangle-shaped hat on his head."},
+  {fr:"Ajoute un pompon et le bord blanc du chapeau.", en:"Add a bobble and the white edge of the hat."},
+  {fr:"Dessine les yeux, le nez et les joues.", en:"Draw the eyes, the nose and the cheeks."},
+  {fr:"Dessine une grande barbe et une moustache.", en:"Draw a big beard and a moustache."},
+  {fr:"Colorie ton Père Noël : le chapeau en rouge, la barbe en blanc, les joues en rose !", en:"Colour in your Father Christmas: the hat red, the beard white, the cheeks pink!"},
+];
+function santaSVG(step, size=300) {
+  const col = step >= 6, ink = `stroke="#222" stroke-width="3" stroke-linejoin="round"`;
+  const f = (c) => col ? c : "#fff";
+  let s = `<svg viewBox="0 0 200 200" width="${size}" height="${size}">`;
+  if (step >= 5) s += `<path d="M48 108 Q40 170 100 188 Q160 170 152 108 Q140 140 100 140 Q60 140 48 108Z" fill="${f("#f7f7f7")}" ${ink}/>`;
+  if (step >= 1) s += `<circle cx="100" cy="105" r="46" fill="${f("#f9d7b9")}" ${ink}/>`;
+  if (step >= 5) s += `<path d="M100 128 Q84 118 68 128 Q80 138 100 132 Q120 138 132 128 Q116 118 100 128Z" fill="${f("#f7f7f7")}" ${ink}/>`;
+  if (step >= 2) s += `<path d="M56 78 Q90 10 150 32 Q128 50 146 78Z" fill="${f("#d62839")}" ${ink}/>`;
+  if (step >= 3) s += `<rect x="48" y="70" width="104" height="20" rx="10" fill="${f("#f7f7f7")}" ${ink}/><circle cx="152" cy="32" r="12" fill="${f("#f7f7f7")}" ${ink}/>`;
+  if (step >= 4) s += `<circle cx="84" cy="104" r="5" fill="#222"/><circle cx="116" cy="104" r="5" fill="#222"/>
+     <circle cx="100" cy="118" r="8" fill="${f("#f2a0a0")}" ${ink}/><circle cx="72" cy="120" r="7" fill="${col?"#f7b2c0":"none"}" stroke="#222" stroke-width="2"/><circle cx="128" cy="120" r="7" fill="${col?"#f7b2c0":"none"}" stroke="#222" stroke-width="2"/>`;
+  return s + `</svg>`;
+}
+function showDraw() {
+  S.screen = "draw"; save();
+  let i = 0;
+  const el = screen(`<div class="overlay" style="background:rgba(0,0,30,.35)"><div class="panel"><header><h2>✏️ Dessine le Père Noël !</h2><span class="step"></span></header>
+    <div class="body"><div class="task">To find Santa, you need to <b>draw his picture</b> by following the French instructions, then show your picture to your teacher. Get a pencil and some paper ready!</div>
+    <div class="row drawstep" style="align-items:center;gap:40px"><div id="pic"></div><div style="flex:1"><div class="fr"></div><div class="en"></div>
+      <div class="vocab">📖 <b>Vocabulary:</b> le visage = face · le chapeau = hat · le pompon = bobble · les yeux = eyes · le nez = nose · les joues = cheeks · la barbe = beard · colorie = colour in</div>
+      <div class="actions"><button class="btn ghost small" id="prev" style="color:var(--navy);border-color:var(--blue)">◀ Étape précédente</button><button class="btn green" id="next">Étape suivante ▶</button></div>
+    </div></div><div id="teacher"></div></div></div></div>`, BG.draw);
+  const pic = el.querySelector("#pic"), fr = el.querySelector(".fr"), en = el.querySelector(".en"), st = el.querySelector(".step");
+  const render = () => {
+    pic.innerHTML = santaSVG(i+1); fr.textContent = `${i+1}. ${DRAW[i].fr}`; en.textContent = DRAW[i].en; st.textContent = `Étape ${i+1} / ${DRAW.length}`;
+    el.querySelector("#prev").disabled = i === 0;
+    el.querySelector("#next").style.display = i === DRAW.length-1 ? "none" : "";
+    if (i === DRAW.length-1 && !el.querySelector("#tcode")) teacherBox();
+  };
+  el.querySelector("#prev").onclick = () => { if (i>0) { i--; render(); } };
+  el.querySelector("#next").onclick = () => { if (i<DRAW.length-1) { i++; render(); } };
+  function teacherBox() {
+    const t = el.querySelector("#teacher");
+    t.innerHTML = `<div style="margin-top:18px;background:#fff7d6;border:2px dashed var(--gold);border-radius:12px;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <b style="font-size:21px">👩‍🏫 Show your drawing to your teacher.</b> Teacher, type the code:
+      <input id="tcode" class="ans" type="password" style="width:180px" autocomplete="off"><button class="btn green small" id="tok">Unlock</button><span class="msg"></span></div>`;
+    const go = () => {
+      if (norm(el.querySelector("#tcode").value) === norm(TEACHER_CODE)) showEnd();
+      else { const m = t.querySelector(".msg"); m.className = "msg bad"; m.textContent = "That's not the teacher code."; }
+    };
+    t.querySelector("#tok").onclick = go; t.querySelector("#tcode").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+    t.scrollIntoView({behavior:"smooth"});
+  }
+  render();
+}
+
+/* ===================== THE END ===================== */
+function showEnd() {
+  S.screen = "end"; save();
+  const el = screen(`
+    <div class="glass" style="position:absolute;left:40px;top:30px;width:560px;font-size:34px;font-weight:700;line-height:1.2">
+      Hooray, you've found Santa! Give him a mince pie and see if you've cured him.</div>
+    <div class="santa-wrap" id="sw">
+      <div class="bubble" id="bub">Où suis-je ?! Nous sommes en quelle année ? 1647 ? Les Tudors ?! 🤔</div>
+      <div style="position:absolute;left:0;top:150px">${santaSVG(6, 380)}</div>
+    </div>
+    <div id="pie" title="Give Santa the mince pie">🥧</div>
+    <div style="position:absolute;left:120px;top:560px" id="give"></div>`, BG.end);
+  snow(el, 45);
+  const pie = el.querySelector("#pie"), bub = el.querySelector("#bub");
+  const give = $(`<button class="btn green">Give Santa the mince pie 🥧</button>`);
+  let given = false;
+  const feed = () => {
+    if (given) return; given = true; give.remove();
+    pie.style.left = "820px"; pie.style.top = "330px"; pie.style.transform = "scale(.4)";
+    setTimeout(() => {
+      pie.style.display = "none";
+      bub.innerHTML = "Miam miam... 😋";
+      setTimeout(() => {
+        bub.innerHTML = "Ho ho ho! I can speak English again, and I know it's Christmas Eve! Thank you, detectives: <b>you've saved Christmas!</b> 🎄";
+        confettiBurst(160);
+        setTimeout(() => {
+          const fin = $(`<div class="glass" style="position:absolute;left:60px;top:250px;width:520px;text-align:center;font-size:26px">
+            <div style="font-family:'Mountains of Christmas',serif;font-size:56px;color:var(--gold)">Mission complete!</div>
+            Joyeux Noël et bonne année ! ⭐<div class="actions" style="justify-content:center"><button class="btn ghost small">Play again</button></div></div>`);
+          fin.querySelector("button").onclick = () => { S = {m:0,notes:[],screen:"title"}; save(); showTitle(); };
+          el.appendChild(fin);
+        }, 2500);
+      }, 1500);
+    }, 1000);
+  };
+  give.onclick = feed; pie.onclick = feed;
+  el.querySelector("#give").appendChild(give);
+}
+
+/* ===================== EFFECTS ===================== */
+function snow(el, n) {
+  for (let i=0;i<n;i++) { const s = $(`<div class="snow">❄</div>`);
+    Object.assign(s.style, {left:Math.random()*1200+"px", fontSize:(10+Math.random()*18)+"px", opacity:.4+Math.random()*.6,
+      animationDuration:(6+Math.random()*8)+"s", animationDelay:(-Math.random()*12)+"s"}); el.appendChild(s); }
+}
+function confettiBurst(n) {
+  const cols = ["#d62839","#f4c430","#1e8a4c","#525fff","#fff","#ff7ab6"];
+  for (let i=0;i<n;i++) { const c = $(`<div class="confetti"></div>`);
+    Object.assign(c.style, {left:Math.random()*1200+"px", background:cols[i%cols.length], animationDuration:(2+Math.random()*2.5)+"s",
+      animationDelay:(Math.random()*.6)+"s", zIndex:300}); stage.appendChild(c); setTimeout(() => c.remove(), 5500); }
+}
+
+/* ===================== START ===================== */
+const CHALLENGES = {snowman:chSnowman, hearts:chHearts, ferris:chFerris, tree:chTree, gbhouse:chGbhouse,
+                    carousel:chCarousel, gluhwein:chGluhwein, stalls:chStalls, baubles:chBaubles};
+function openChallenge(id) { CHALLENGES[id](); }
+
+function fit() { stage.style.transform = `scale(${Math.min(innerWidth/1200, innerHeight/675)})`; }
+addEventListener("resize", fit); fit();
+document.getElementById("fs").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
+
+const saved = load();
+if (saved) S = saved;
+if (S.screen === "end") showEnd(); else if (S.screen === "draw") showDraw(); else if (S.screen === "serum") showSerum(); else showTitle();
+</script>
+</body>
+</html>
