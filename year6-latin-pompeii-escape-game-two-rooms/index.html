@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape from Pompeii! · Two rooms</title>
+<meta name="claude:search" content="A two-room classroom escape game padlock for a Year 6 Latin end-of-term revision lesson set in Pompeii in AD 79. Pupils enter a four-digit code to escape the poet's house, which reveals a second padlock on the city gate to the harbour. A countdown timer runs above bronze padlocks with digit wheels while ash falls; the second code lets the ship sail away from Vesuvius. Like a digital escape room lock for the projector.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1410;--ink:#fbf3e4;--card:#f6ecd2;--cardink:#2b1d0e;--red:#a3271f;--gold:#e0b45a;--lava:#ff6a2b;--bronze:#b07a3b}
+html{background:#1d1410}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 120%,#5a1f0e 0%,#2a1712 45%,var(--bg) 80%) fixed;color:var(--ink);font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0;letter-spacing:.03em}
+h1{font-size:clamp(32px,5.5vw,56px);color:#fff;text-shadow:0 0 24px rgba(255,106,43,.45)}
+header{padding:18px 16px 0;text-align:center;position:relative;z-index:1}
+header p{margin:6px auto 0;max-width:720px;opacity:.92}
+main{max-width:1100px;margin:0 auto;padding:16px;position:relative;z-index:1}
+#ash{position:fixed;inset:0;pointer-events:none;z-index:0}
+.volcano{position:fixed;left:0;right:0;bottom:0;height:24vh;z-index:0;pointer-events:none;opacity:.55}
+button{font:inherit;min-height:44px;min-width:44px;border-radius:12px;border:0;padding:8px 16px;cursor:pointer;background:var(--card);color:var(--cardink);font-weight:500}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.red{background:var(--red);color:#fff}
+.hide{display:none!important}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:14px 0 6px}
+.clock{font:600 clamp(36px,6vw,60px)/1 Fredoka,sans-serif;background:rgba(0,0,0,.35);padding:6px 18px;border-radius:14px;min-width:3.6em;text-align:center;border:2px solid rgba(224,180,90,.5)}
+.clock.low{color:#ffb347}.clock.out{color:var(--lava);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.rooms{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:6px}
+.rooms span{padding:4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);opacity:.55;font-size:15px}
+.rooms span.on{opacity:1;background:rgba(224,180,90,.2);border-color:var(--gold)}
+.rooms span.done{opacity:.9;text-decoration:line-through}
+.lockwrap{display:flex;justify-content:center;margin-top:10px}
+.lock{width:min(640px,100%)}
+.shackle{width:46%;margin:0 auto;height:110px;border:22px solid #c9ccd1;border-bottom:0;border-radius:140px 140px 0 0;transition:transform .7s cubic-bezier(.5,-0.4,.4,1.4)}
+.open .shackle{transform:translateY(-46px) translateX(19%)}
+.body{background:linear-gradient(#c58a45,#8c5a24);border-radius:28px;padding:22px 18px 26px;box-shadow:0 14px 0 #5a3812,0 24px 40px rgba(0,0,0,.45);text-align:center}
+.l2 .shackle{border-color:#9aa3ad}
+.l2 .body{background:linear-gradient(#b8332a,#7d1c15);box-shadow:0 14px 0 #4e100b,0 24px 40px rgba(0,0,0,.45)}
+.body h2{font-size:clamp(20px,3.2vw,30px);margin-bottom:12px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.wheels{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,2vw,18px)}
+.wheel{display:flex;flex-direction:column;align-items:center;gap:6px}
+.wheel label{font:600 15px Cinzel,serif;color:#fff}
+.wheel button{width:100%;padding:2px 0;background:rgba(255,255,255,.85)}
+.wheel input{width:100%;text-align:center;font:600 clamp(40px,8vw,76px)/1.1 Fredoka,sans-serif;border:0;border-radius:12px;background:var(--card);color:var(--cardink);padding:4px 0;box-shadow:inset 0 4px 0 rgba(0,0,0,.12)}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.go{background:#2b1d0e;color:#fff;font-weight:600;padding:10px 26px}
+.msg{text-align:center;font-size:clamp(18px,2.4vw,24px);min-height:1.6em;margin-top:16px}
+.shake{animation:sh .45s}
+@keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.card{margin-top:20px;background:var(--card);color:var(--cardink);border-radius:22px;padding:clamp(18px,4vw,40px);box-shadow:0 20px 40px rgba(0,0,0,.45);animation:up .8s ease-out;border:3px solid var(--gold)}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+.card h2{color:var(--red);font-size:clamp(26px,4vw,40px);margin-bottom:10px}
+.card p{font-size:clamp(17px,2.2vw,21px)}
+.card svg{display:block;margin:10px auto;max-width:100%;height:auto}
+.next{text-align:center;margin-top:12px}
+.final-task{background:#fffaf0;border:2px dashed var(--gold);border-radius:14px;padding:14px 18px;margin-top:14px}
+details{margin:40px auto 10px;max-width:760px;background:rgba(0,0,0,.35);border-radius:14px;padding:10px 16px;border:1px solid rgba(255,255,255,.15)}
+summary{cursor:pointer;font-weight:600}
+details .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+details input[type=text]{font:inherit;width:6.5em;padding:6px 10px;border-radius:10px;border:0;text-align:center;letter-spacing:.2em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="ash"></canvas>
+<svg class="volcano" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 200 L380 200 L560 40 Q600 20 640 40 L820 200 L1200 200 Z" fill="#120b08"/>
+  <path d="M560 40 Q600 10 640 40 Q620 30 600 34 Q580 30 560 40Z" fill="#ff6a2b" opacity=".8"/>
+</svg>
+<header>
+  <h1>Escape from Pompeii!</h1>
+  <p id="intro">Vesuvius is rumbling! The door of the poet’s house is locked. Solve Aenigmata I–IV to find the four digits and open the padlock.</p>
+</header>
+<main>
+  <div class="bar">
+    <button id="tminus" aria-label="One minute less">−1</button>
+    <div class="clock" id="clock" role="timer">35:00</div>
+    <button id="tplus" aria-label="One minute more">+1</button>
+    <button id="tstart" class="red">Start</button>
+    <button id="treset">Reset</button>
+  </div>
+  <div class="rooms"><span id="r1" class="on">Room 1 · The House of the Poet</span><span id="r2">Room 2 · The Streets of Pompeii</span></div>
+
+  <section id="room1">
+    <div class="lockwrap"><div class="lock" id="lock1"><div class="shackle"></div>
+      <div class="body" id="body1"><h2>The poet’s front door</h2><div class="wheels" id="wheels1"></div>
+        <div class="actions"><button class="go" id="go1">Open!</button><button id="clear1">Clear</button></div></div></div></div>
+    <div class="msg" id="msg1" aria-live="polite"></div>
+  </section>
+
+  <section id="mid" class="card hide" aria-live="polite">
+    <h2>The door swings open… but ash is falling!</h2>
+    <svg viewBox="0 0 520 170" width="520" aria-hidden="true">
+      <rect x="0" y="120" width="520" height="50" fill="#d8c7a3"/>
+      <g fill="#c9a774" stroke="#8a6a3b" stroke-width="3"><rect x="40" y="50" width="120" height="80"/><rect x="190" y="40" width="140" height="90"/><rect x="360" y="60" width="120" height="70"/></g>
+      <g fill="#6b4a2a"><rect x="85" y="90" width="30" height="40"/><rect x="245" y="85" width="30" height="45"/><rect x="405" y="95" width="30" height="35"/></g>
+      <g fill="#555" opacity=".7"><circle cx="70" cy="20" r="3"/><circle cx="150" cy="35" r="2"/><circle cx="260" cy="15" r="3"/><circle cx="330" cy="28" r="2"/><circle cx="420" cy="18" r="3"/><circle cx="480" cy="40" r="2"/></g>
+    </svg>
+    <p>You run out into the street. Ash is falling like grey snow, and people are running towards the harbour, where a ship is waiting to sail.</p>
+    <p>But the city gate to the harbour is <b>locked</b>, and a second padlock hangs on it! Four more puzzles, Aenigmata V–VIII, are hidden in the streets of Pompeii.</p>
+    <div class="next"><button id="toroom2" class="red">Room 2 →</button></div>
+  </section>
+
+  <section id="room2" class="hide">
+    <div class="lockwrap"><div class="lock l2" id="lock2"><div class="shackle"></div>
+      <div class="body" id="body2"><h2>The harbour gate</h2><div class="wheels" id="wheels2"></div>
+        <div class="actions"><button class="go" id="go2">Open!</button><button id="clear2">Clear</button></div></div></div></div>
+    <div class="msg" id="msg2" aria-live="polite"></div>
+  </section>
+
+  <section id="final" class="card hide" aria-live="polite">
+    <h2>LIBERTAS! You escaped from Pompeii!</h2>
+    <svg viewBox="0 0 520 190" width="520" aria-hidden="true">
+      <path d="M0 150 Q130 135 260 150 T520 150 V190 H0Z" fill="#3d7ea6"/>
+      <path d="M170 140 L350 140 L320 170 L200 170 Z" fill="#8a5a2b"/>
+      <line x1="260" y1="140" x2="260" y2="40" stroke="#5a3812" stroke-width="6"/>
+      <path d="M262 48 L262 128 L340 120 Z" fill="#f6ecd2" stroke="#a3271f" stroke-width="3"/>
+      <path d="M380 150 L450 60 Q465 50 480 60 L520 110 V150 Z" fill="#2a1712"/>
+      <path d="M455 58 Q470 20 500 10 Q470 35 480 60 Z" fill="#888" opacity=".8"/>
+    </svg>
+    <p>The gate opens, you race along the quay and jump on board. The sailor pushes off, and from the sea you watch the smoke rise from Vesuvius. <b>Optime, discipuli!</b></p>
+    <div class="final-task">
+      <p style="margin:0 0 6px"><b>Last task (in your exercise books):</b> translate into Latin:</p>
+      <p style="margin:0"><i>“At last the slaves and the poet’s daughters are on the ship (in nave). Everyone watches the mountain (montem).”</i></p>
+    </div>
+  </section>
+
+  <details>
+    <summary>Teacher settings</summary>
+    <div class="row"><label><input type="checkbox" id="hint" checked> After a wrong try, say how many digits are in the right place</label></div>
+    <div class="row"><label for="code1">Code 1 (house)</label><input type="text" id="code1" inputmode="numeric" maxlength="4"><label for="code2">Code 2 (harbour)</label><input type="text" id="code2" inputmode="numeric" maxlength="4"><button id="savecode">Save</button></div>
+    <div class="row"><button id="skip">Open lock 1 (go straight to Room 2)</button><button id="relock">Lock both again</button></div>
+    <p class="msg" id="tmsg" style="font-size:16px;min-height:1.2em" aria-live="polite"></p>
+  </details>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} } };
+const KEY = 'y6LatinPompeii_';
+const DEFAULTS = { 1: '3841', 2: '7536' };
+const code = n => store.get(KEY + 'code' + n) || DEFAULTS[n];
+const LABELS = { 1: ['I', 'II', 'III', 'IV'], 2: ['V', 'VI', 'VII', 'VIII'] };
+
+function makeLock(n, onOpen) {
+  const wheels = $('wheels' + n), body = $('body' + n), lock = $('lock' + n), msg = $('msg' + n);
+  wheels.innerHTML = LABELS[n].map((r, d) => `<div class="wheel"><label for="w${n}d${d}">Aenigma ${r}</label><button data-d="${d}" data-s="1" aria-label="Aenigma ${r} up">▲</button><input id="w${n}d${d}" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Digit for Aenigma ${r}"><button data-d="${d}" data-s="-1" aria-label="Aenigma ${r} down">▼</button></div>`).join('');
+  const inputs = [...wheels.querySelectorAll('input')];
+  wheels.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const i = inputs[+b.dataset.d]; const v = i.value === '' ? 0 : +i.value;
+    i.value = (v + (+b.dataset.s) + 10) % 10;
+  });
+  inputs.forEach((inp, k) => {
+    inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(-1); if (inp.value && inputs[k + 1]) inputs[k + 1].focus(); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); if (e.key === 'Backspace' && !inp.value && inputs[k - 1]) inputs[k - 1].focus(); });
+  });
+  function check() {
+    const guess = inputs.map(i => i.value).join('');
+    if (guess.length < 4) { msg.textContent = 'Fill in all four digits first.'; return; }
+    if (guess === code(n)) { open(); store.set(KEY + 'open' + n, '1'); onOpen(); return; }
+    let right = 0; [...guess].forEach((c, i) => { if (c === code(n)[i]) right++; });
+    msg.textContent = $('hint').checked ? `Locked! ${right} of 4 digits ${right === 1 ? 'is' : 'are'} in the right place.` : 'Locked! Check your answers and try again.';
+    body.classList.remove('shake'); void body.offsetWidth; body.classList.add('shake');
+  }
+  function open() { lock.classList.add('open'); msg.textContent = 'The padlock is open!'; inputs.forEach((i, k) => i.value = code(n)[k]); }
+  function reset() { lock.classList.remove('open'); inputs.forEach(i => i.value = ''); msg.textContent = ''; }
+  $('go' + n).onclick = check;
+  $('clear' + n).onclick = () => { inputs.forEach(i => i.value = ''); msg.textContent = ''; inputs[0].focus(); };
+  return { open, reset };
+}
+
+function showRoom1Done() { $('mid').classList.remove('hide'); $('r1').classList.add('done'); }
+function goRoom2() {
+  $('room1').classList.add('hide'); $('mid').classList.add('hide'); $('room2').classList.remove('hide');
+  $('r1').classList.remove('on'); $('r1').classList.add('done'); $('r2').classList.add('on');
+  $('intro').textContent = 'Ash is falling! The gate to the harbour is locked. Solve Aenigmata V–VIII to find the four digits.';
+  store.set(KEY + 'room', '2'); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function showFinal() { $('final').classList.remove('hide'); $('r2').classList.add('done'); running = false; burst(); $('final').scrollIntoView({ behavior: 'smooth' }); }
+
+const lock1 = makeLock(1, () => setTimeout(() => { showRoom1Done(); $('mid').scrollIntoView({ behavior: 'smooth' }); }, 700));
+const lock2 = makeLock(2, () => setTimeout(showFinal, 700));
+$('toroom2').onclick = goRoom2;
+
+// restore state
+if (store.get(KEY + 'open1')) { lock1.open(); if (store.get(KEY + 'room') === '2') goRoom2(); else showRoom1Done(); }
+if (store.get(KEY + 'open2') && store.get(KEY + 'room') === '2') { lock2.open(); $('final').classList.remove('hide'); $('r2').classList.add('done'); }
+
+// teacher settings
+$('code1').value = code(1); $('code2').value = code(2);
+$('savecode').onclick = () => {
+  const a = $('code1').value.trim(), b = $('code2').value.trim();
+  if (!/^\d{4}$/.test(a) || !/^\d{4}$/.test(b)) { $('tmsg').textContent = 'Each code must be exactly 4 digits.'; return; }
+  store.set(KEY + 'code1', a); store.set(KEY + 'code2', b); $('tmsg').textContent = 'Codes saved on this computer.';
+};
+$('skip').onclick = () => { lock1.open(); store.set(KEY + 'open1', '1'); goRoom2(); $('tmsg').textContent = 'Lock 1 opened: Room 2 is showing.'; };
+$('relock').onclick = () => {
+  ['open1', 'open2', 'room'].forEach(k => { try { localStorage.removeItem(KEY + k) } catch (e) {} });
+  lock1.reset(); lock2.reset();
+  $('room1').classList.remove('hide'); $('room2').classList.add('hide'); $('mid').classList.add('hide'); $('final').classList.add('hide');
+  $('r1').className = 'on'; $('r2').className = '';
+  $('intro').textContent = 'Vesuvius is rumbling! The door of the poet’s house is locked. Solve Aenigmata I–IV to find the four digits and open the padlock.';
+  $('tmsg').textContent = 'Both padlocks locked again.';
+};
+
+// countdown
+let secs = 35 * 60, running = false, last = 0;
+const clock = $('clock');
+function draw() { const m = Math.floor(secs / 60), s = Math.floor(secs % 60); clock.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; clock.className = 'clock' + (secs <= 0 ? ' out' : secs <= 300 ? ' low' : ''); $('tstart').textContent = running ? 'Pause' : 'Start'; }
+function tick(t) { if (running) { if (last) secs = Math.max(0, secs - (t - last) / 1000); if (secs <= 0) running = false; } draw(); last = t; requestAnimationFrame(tick); }
+requestAnimationFrame(tick);
+$('tstart').onclick = () => { running = !running; last = 0; draw(); };
+$('treset').onclick = () => { running = false; secs = 35 * 60; draw(); };
+$('tplus').onclick = () => { secs += 60; draw(); };
+$('tminus').onclick = () => { secs = Math.max(0, secs - 60); draw(); };
+
+// falling ash (and embers when a lock opens)
+const cv = $('ash'), cx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size() { cv.width = innerWidth; cv.height = innerHeight; }
+size(); addEventListener('resize', size);
+const flakes = Array.from({ length: 90 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.5, v: .3 + Math.random() * .8, d: Math.random() * 6 }));
+let sparks = [];
+function burst() { if (reduce) return; for (let i = 0; i < 120; i++) sparks.push({ x: innerWidth / 2, y: innerHeight * .4, vx: (Math.random() - .5) * 9, vy: -Math.random() * 9, life: 90 + Math.random() * 40, c: ['#e0b45a', '#ff6a2b', '#fbf3e4', '#a3271f'][i % 4] }); }
+function ash() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  cx.fillStyle = 'rgba(200,190,180,.55)';
+  flakes.forEach(f => { f.y += f.v; f.x += Math.sin((f.y + f.d * 50) / 60) * .4; if (f.y > cv.height) { f.y = -5; f.x = Math.random() * cv.width; } cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill(); });
+  sparks = sparks.filter(p => p.life-- > 0); sparks.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .18; cx.fillStyle = p.c; cx.fillRect(p.x, p.y, 5, 5); });
+  if (!reduce) requestAnimationFrame(ash);
+}
+ash();
+</script>
+</body>
+</html>
