@@ -8,3 +8,4 @@ French and Latin teaching resources. One folder per lesson.
 - [Year 8 Scholars Christmas Escape Game (Two Rooms)](year8-scholars-christmas-escape-game-two-rooms/)
 - [Year 6 Latin Pompeii Escape Game (Two Rooms)](year6-latin-pompeii-escape-game-two-rooms/)
 - [Year 5–6 Operation Save Christmas Escape Game](year5-6-operation-save-christmas-escape-game/)
+- [Year 5–6 Operation Save Christmas Escape Game (No Audio)](year5-6-operation-save-christmas-no-audio-escape-game/)
