@@ -1,7 +1,8 @@
 // The tiles on the home page, in the order everyone sees them.
 // New folders get a tile automatically. Add a block here only to choose the wording, colour or icon.
 // Colours: pink, peach, lemon, mint, sky, lilac, rose, aqua, apricot.
-// Icons: hub, present, keys, snowflake, bike, volcano, hat, quiet, lights, temple, book, star.
+// Icons: hub, present, keys, snowflake, bike, volcano, hat, quiet, lights, temple, book, pencil, clock, cards, chat, trophy, gem, ship, note, star.
+// For something outside this repo, add a "link" line with its web address.
 const TILES = [
   {
     "folder": "year8-scholars-practice-hub",
@@ -74,5 +75,104 @@ const TILES = [
     "about": "Christmas vocabulary practice",
     "colour": "rose",
     "icon": "lights"
+  },
+  {
+    "folder": "CE-verbs",
+    "link": "https://adelinemoston.github.io/CE-verbs/",
+    "title": "CE verbs practice hub",
+    "year": "Common Entrance",
+    "about": "French verb rules and quizzes, one tense at a time",
+    "colour": "mint",
+    "icon": "pencil"
+  },
+  {
+    "folder": "passe-compose",
+    "link": "https://adelinemoston.github.io/passe-compose/",
+    "title": "Le passé composé",
+    "year": "French",
+    "about": "Perfect tense practice with avoir, être and reflexive verbs",
+    "colour": "sky",
+    "icon": "clock"
+  },
+  {
+    "folder": "scholarship-verbs-present-tense",
+    "link": "https://adelinemoston.github.io/scholarship-verbs-present-tense/",
+    "title": "Scholarship verbs",
+    "year": "Scholars",
+    "about": "Present tense practice for all five verb groups",
+    "colour": "pink",
+    "icon": "book"
+  },
+  {
+    "folder": "eton_F_conjugation",
+    "link": "https://adelinemoston.github.io/eton_F_conjugation/",
+    "title": "French verb revision",
+    "year": "Year 9",
+    "about": "53 verbs in four tenses",
+    "colour": "lilac",
+    "icon": "cards"
+  },
+  {
+    "folder": "y6-french-dialogues",
+    "link": "https://adelinemoston.github.io/y6-french-dialogues/",
+    "title": "Tu veux sortir ?",
+    "year": "Year 6",
+    "about": "French text-message dialogues about going out",
+    "colour": "lemon",
+    "icon": "chat"
+  },
+  {
+    "folder": "WinorLoseGame",
+    "link": "https://adelinemoston.github.io/WinorLoseGame/",
+    "title": "Jeu de vocabulaire",
+    "year": "French",
+    "about": "Two-team vocabulary game: choose a letter, win or lose points",
+    "colour": "aqua",
+    "icon": "trophy"
+  },
+  {
+    "folder": "Y6-Latin-escape-game-end-of-Michaelmas",
+    "link": "https://adelinemoston.github.io/Y6-Latin-escape-game-end-of-Michaelmas/",
+    "title": "Escape from the Villa",
+    "year": "Year 6 Latin",
+    "about": "End of Michaelmas escape game in eight rooms",
+    "colour": "apricot",
+    "icon": "temple"
+  },
+  {
+    "folder": "Y6-Latin-pirate-quest",
+    "link": "https://adelinemoston.github.io/Y6-Latin-pirate-quest/",
+    "title": "The Queen’s Jewels",
+    "year": "Year 6 Latin",
+    "about": "A Latin pirate quest",
+    "colour": "rose",
+    "icon": "gem"
+  },
+  {
+    "folder": "Y5-Latin-Mich-escape-game-pupils",
+    "link": "https://adelinemoston.github.io/Y5-Latin-Mich-escape-game-pupils/",
+    "title": "Escape from Pirate Island",
+    "year": "Year 5 Latin",
+    "about": "Pupils’ clue page for the classroom escape game",
+    "colour": "mint",
+    "icon": "ship"
+  },
+  {
+    "folder": "Gaudete",
+    "link": "https://adelinemoston.github.io/Gaudete/",
+    "title": "Gaudete!",
+    "year": "Year 5 Latin",
+    "about": "Match the Latin lines of the carol to their meanings",
+    "colour": "peach",
+    "icon": "note"
+  },
+  {
+    "folder": "operation-Christmas",
+    "link": "https://adelinemoston.github.io/operation-Christmas/",
+    "title": "Operation Save Christmas, slideshow version",
+    "year": "Years 5 and 6",
+    "about": "Christmas escape game with videos and online padlocks",
+    "colour": "lilac",
+    "icon": "hat"
   },
 ];
