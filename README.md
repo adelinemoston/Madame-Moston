@@ -13,3 +13,13 @@ French and Latin teaching resources. One folder per lesson.
 - [Year 5–6 Operation Save Christmas Escape Game](year5-6-operation-save-christmas-escape-game/)
 - [Year 5–6 Operation Save Christmas Escape Game (No Audio)](year5-6-operation-save-christmas-no-audio-escape-game/)
 - [Year 5–6 Christmas Vocab Practice: Light up the Market](year5-6-christmas-vocab-practice/)
+
+## The home page
+
+https://adelinemoston.github.io/Madame-Moston/ shows each lesson as a tile (`index.html`). The tiles and their order come from `tiles.js`.
+
+- **Add a lesson:** add a block to `tiles.js` as well as a line to the list above.
+- **Change the order on one device:** drag the tiles. The browser remembers the order.
+- **Change the order for everyone:** open https://adelinemoston.github.io/Madame-Moston/?teacher, drag the tiles, choose *Copy order for everyone*, then paste over `tiles.js` on GitHub and commit.
+
+`home/` holds the font (Bricolage Grotesque, SIL Open Font License) and the drag-and-drop script (SortableJS, MIT licence).
