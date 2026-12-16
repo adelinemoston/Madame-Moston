@@ -12,27 +12,30 @@
   --pink:#ffd0e4;--peach:#ffd9c7;--lemon:#fff0b0;--mint:#c9f2d6;--sky:#c9e4ff;--lilac:#e0d0ff;--rose:#ffcccf;--aqua:#bdeeee;--apricot:#ffe0ae}
 *{box-sizing:border-box}
 body{margin:0;background:var(--purple);color:var(--pale);font-family:"Bricolage",system-ui,sans-serif;line-height:1.4}
-.page{max-width:1120px;margin:0 auto;padding:clamp(28px,5vw,60px) clamp(16px,4vw,40px) 140px}
-h1{margin:0;color:#fff;font-size:clamp(2.6rem,8vw,5rem);font-weight:800;line-height:.95;letter-spacing:-.035em}
-.intro{margin:14px 0 clamp(24px,4vw,40px);font-size:1.15rem;max-width:60ch}
-.tiles{list-style:none;margin:0;padding:0;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
-.tile{position:relative;display:flex;flex-direction:column;min-height:236px;padding:20px 22px 22px;border-radius:22px;background:var(--c,var(--lilac));color:var(--ink);cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.tile svg.icon{width:76px;height:76px;margin-left:-8px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.page{max-width:1320px;margin:0 auto;padding:clamp(20px,3vw,36px) clamp(14px,3vw,40px) 130px}
+h1{margin:0;color:#fff;font-size:clamp(2.2rem,5vw,3.4rem);font-weight:800;line-height:.95;letter-spacing:-.035em}
+.intro{margin:10px 0 0;font-size:1.05rem}
+section h2{margin:26px 0 10px;color:#fff;font-size:1.6rem;font-weight:750;line-height:1.1;letter-spacing:-.02em}
+.tiles{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.tiles:empty{min-height:84px;border:2px dashed #b79fe6;border-radius:16px;place-items:center}
+.tiles:empty::before{content:"Drag a tile here";grid-column:1/-1}
+.tile{position:relative;display:flex;flex-direction:column;min-height:160px;padding:13px 15px 14px;border-radius:16px;background:var(--c,var(--lilac));color:var(--ink);cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tile svg.icon{width:50px;height:50px;margin-left:-5px;flex:none;fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 symbol .w{fill:#fff}
-.tile h2{margin:auto 0 4px;padding-top:16px;font-size:1.5rem;font-weight:750;line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
+.tile h3{margin:auto 0 3px;padding-top:8px;font-size:1.15rem;font-weight:750;line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
 .tile a{color:inherit;text-decoration:none}
 .tile a::after{content:"";position:absolute;inset:0;border-radius:inherit}
-.tile:hover a{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.tile:hover a{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .tile a:focus-visible{outline:none}
-.tile a:focus-visible::after{outline:4px solid #fff;outline-offset:3px}
-.tile p{margin:0}
-.year{font-weight:700;margin-bottom:2px!important}
-.grip{position:absolute;z-index:1;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--ink);cursor:grab;display:grid;place-items:center}
-.grip svg{width:20px;height:20px;fill:currentColor}
+.tile a:focus-visible::after{outline:4px solid #fff;outline-offset:2px}
+.tile p{margin:0;font-size:.9rem;line-height:1.3}
+.tile .year{font-weight:700}
+.grip{position:absolute;z-index:1;top:5px;right:5px;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--ink);cursor:grab;display:grid;place-items:center}
+.grip svg{width:17px;height:17px;fill:currentColor}
 .grip:hover{background:#ffffff80}
 .grip:focus-visible{outline:3px solid var(--ink);background:#fff}
 .ghost{opacity:.35}
-.lifted{opacity:1!important;cursor:grabbing;box-shadow:0 18px 40px #1b073f99}
+.lifted{opacity:1!important;cursor:grabbing;list-style:none;box-shadow:0 18px 40px #1b073f99}
 .bar{position:fixed;z-index:5;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:12px 14px 12px 20px;border-radius:18px;background:#fff;color:var(--ink);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;box-shadow:0 10px 34px #1b073f80}
 .bar[hidden],.bar [hidden]{display:none!important}
 .bar.docked{position:static;max-width:100%;transform:none;margin:28px auto 0;box-shadow:none}
@@ -42,7 +45,7 @@ symbol .w{fill:#fff}
 .bar :focus-visible{outline:3px solid #b48cff;outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 noscript a{color:#fff}
-@media(max-width:620px){.tile{min-height:190px}.tiles{gap:14px}}
+@media(max-width:520px){.tiles{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.tile{min-height:150px;padding:11px 12px 12px}.tile h3{font-size:1.06rem;overflow-wrap:break-word}}
 </style>
 </head>
 <body>
@@ -71,8 +74,8 @@ noscript a{color:#fff}
 
 <main class="page">
   <h1>Madame Moston</h1>
-  <p class="intro">French and Latin games and practice. Choose a tile to open it, or drag the tiles into the order you like.</p>
-  <ul class="tiles" id="tiles"></ul>
+  <p class="intro">French and Latin games and practice. Choose a tile to open it, or drag tiles to rearrange them.</p>
+  <div id="sections"></div>
 <div class="bar docked" id="bar" hidden>
   <p id="barText">Your order is saved on this device.</p>
   <button type="button" id="reset">Reset order</button>
@@ -85,16 +88,16 @@ noscript a{color:#fff}
 <p class="sr" id="live" aria-live="polite"></p>
 
 <script src="home/Sortable.min.js"></script>
-<script src="tiles.js"></script>
+<script src="tiles.js?v=2"></script>
 <script src="folders.js"></script>
 <script>
 (function () {
   const KEY = 'madame-moston-tile-order';
   const $ = id => document.getElementById(id);
-  const list = $('tiles');
+  const board = $('sections');
   const teacher = new URLSearchParams(location.search).has('teacher');
 
-  // New resources: anything in the site with no entry in tiles.js gets a tile at the front.
+  // New resources: anything in the site with no entry in tiles.js gets a tile at the front of its section.
   const COLOURS = ['pink', 'peach', 'lemon', 'mint', 'sky', 'lilac', 'rose', 'aqua', 'apricot'];
   const addresses = new Map(), ranks = {};
   (typeof SITE_FILES === 'undefined' ? [] : SITE_FILES).forEach(path => {
@@ -126,6 +129,8 @@ noscript a{color:#fff}
       title: topic[0].toUpperCase() + topic.slice(1),
       year: (year + ' ' + group).trim().replace(/^s/, 'S'),
       about: '',
+      section: has(/latin|roman/i) ? 'Latin' : has(/classroom|timer|seating|picker|scoreboard/i) ? 'Classroom' :
+        has(/french|francais|verb|vocab|conjug|grammar|grammaire|tense|noel|scholars/i) ? 'French' : 'Misc',
       colour: '',
       icon: has(/christmas|noel/i) ? 'present' : has(/escape/i) ? 'keys' : has(/latin|roman/i) ? 'temple' : has(/verb|vocab|practice|revision|conjug|grammar/i) ? 'book' : 'star'
     };
@@ -141,9 +146,13 @@ noscript a{color:#fff}
   if (addresses.size) TILES.splice(0, TILES.length, ...TILES.filter(t => t.link || addresses.has(t.folder)));
 
   const byFolder = new Map(TILES.map(t => [t.folder, t]));
-  const published = TILES.map(t => t.folder);
-  const same = (a, b) => a.join('|') === b.join('|');
-  const current = () => [...list.children].map(li => li.dataset.folder);
+  const sectionOr = (name, fallback) => SECTIONS.includes(name) ? name : SECTIONS.includes(fallback) ? fallback : SECTIONS[SECTIONS.length - 1];
+  // An order is a list of [folder, section], grouped in section order
+  const grouped = order => SECTIONS.flatMap(s => order.filter(x => x[1] === s));
+  const published = grouped(TILES.map(t => [t.folder, sectionOr(t.section)]));
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const tiles = () => [...board.querySelectorAll('.tile')];
+  const current = () => tiles().map(li => [li.dataset.folder, li.closest('ul').dataset.section]);
 
   function load() {
     try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : null; } catch (e) { return null; }
@@ -152,12 +161,22 @@ noscript a{color:#fff}
     try { order ? localStorage.setItem(KEY, JSON.stringify(order)) : localStorage.removeItem(KEY); return true; } catch (e) { return false; }
   }
   // Saved order, minus deleted lessons, with new lessons slotted in after their published neighbour.
+  // Orders saved before there were sections are plain folder names.
   function merged(saved) {
-    const order = [...new Set(saved)].filter(f => byFolder.has(f));
-    published.forEach((f, i) => {
-      if (!order.includes(f)) order.splice(i ? order.indexOf(published[i - 1]) + 1 : 0, 0, f);
+    const home = new Map(published), seen = new Set(), order = [];
+    saved.forEach(x => {
+      const [folder, section] = Array.isArray(x) ? x : [x];
+      if (!home.has(folder) || seen.has(folder)) return;
+      seen.add(folder);
+      order.push([folder, sectionOr(section, home.get(folder))]);
     });
-    return order;
+    published.forEach((x, i) => {
+      if (seen.has(x[0])) return;
+      seen.add(x[0]);
+      const before = i ? order.findIndex(y => y[0] === published[i - 1][0]) : -1;
+      order.splice(before + 1, 0, x);
+    });
+    return grouped(order);
   }
   function tile(t) {
     const li = document.createElement('li');
@@ -165,7 +184,7 @@ noscript a{color:#fff}
     li.dataset.folder = t.folder;
     li.style.setProperty('--c', 'var(--' + t.colour + ', #e0d0ff)');
     const icon = $('i-' + t.icon) ? t.icon : 'star';
-    li.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-' + icon + '"/></svg><h2><a draggable="false"></a></h2><p class="year"></p><p class="about"></p>' +
+    li.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-' + icon + '"/></svg><h3><a draggable="false"></a></h3><p class="year"></p><p class="about"></p>' +
       '<button type="button" class="grip" title="Drag to move, or use the arrow keys"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="6" cy="4" r="2"/><circle cx="14" cy="4" r="2"/><circle cx="6" cy="10" r="2"/><circle cx="14" cy="10" r="2"/><circle cx="6" cy="16" r="2"/><circle cx="14" cy="16" r="2"/></svg></button>';
     const a = li.querySelector('a');
     a.href = t.link || addresses.get(t.folder) || t.folder + '/';
@@ -178,7 +197,20 @@ noscript a{color:#fff}
     li.querySelector('.about').textContent = t.about;
     li.querySelector('.grip').setAttribute('aria-label', 'Move ' + t.title + '. Use the arrow keys.');
   }
-  function draw(order) { list.replaceChildren(...order.map(f => tile(byFolder.get(f)))); }
+  SECTIONS.forEach((name, i) => {
+    const section = document.createElement('section'), h = document.createElement('h2'), ul = document.createElement('ul');
+    h.textContent = name;
+    h.id = 'section-' + i;
+    ul.className = 'tiles';
+    ul.dataset.section = name;
+    ul.setAttribute('aria-labelledby', h.id);
+    section.append(h, ul);
+    board.append(section);
+  });
+  const lists = [...board.querySelectorAll('ul')];
+  function draw(order) {
+    lists.forEach(ul => ul.replaceChildren(...order.filter(x => x[1] === ul.dataset.section).map(x => tile(byFolder.get(x[0])))));
+  }
   function showBar(saved) {
     $('bar').hidden = same(current(), published);
     $('barText').textContent = saved === false ? 'This browser can’t save your order, so it will last until you close the page.' : 'Your order is saved on this device.';
@@ -205,45 +237,53 @@ noscript a{color:#fff}
       if (!title || /^(document|untitled.*)$/i.test(title)) return;
       t.about = rest.join(', ') || (t.title.toLowerCase() === title.toLowerCase() ? '' : t.title);
       t.title = title;
-      const li = [...list.children].find(x => x.dataset.folder === t.folder);
+      const li = tiles().find(x => x.dataset.folder === t.folder);
       if (li) label(li, t);
     } catch (e) { /* keep the name worked out from the folder */ }
   });
 
-  new Sortable(list, {
+  lists.forEach(ul => new Sortable(ul, {
+    group: 'tiles', draggable: '.tile', emptyInsertThreshold: 30,
     animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180,
     forceFallback: true, fallbackOnBody: true, fallbackTolerance: 6,
     delay: 220, delayOnTouchOnly: true, touchStartThreshold: 6,
     ghostClass: 'ghost', fallbackClass: 'lifted',
     onEnd: changed
-  });
+  }));
 
-  list.addEventListener('keydown', e => {
+  board.addEventListener('keydown', e => {
     const grip = e.target.closest('.grip');
     const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
     if (!grip || !step) return;
     e.preventDefault();
     const li = grip.closest('.tile');
     const to = step < 0 ? li.previousElementSibling : li.nextElementSibling;
-    if (!to) return;
-    step < 0 ? to.before(li) : to.after(li);
+    const next = lists[lists.indexOf(li.parentNode) + step];
+    if (to) step < 0 ? to.before(li) : to.after(li);
+    else if (next) step < 0 ? next.append(li) : next.prepend(li);
+    else return;
     grip.focus();
     changed();
-    $('live').textContent = 'Moved to position ' + (current().indexOf(li.dataset.folder) + 1) + ' of ' + published.length;
+    $('live').textContent = 'Moved to ' + li.parentNode.dataset.section + ', position ' + ([...li.parentNode.children].indexOf(li) + 1) + ' of ' + li.parentNode.children.length;
   });
 
   $('reset').addEventListener('click', () => { store(null); draw(published); showBar(); $('live').textContent = 'Order reset'; });
 
   // Teacher view (?teacher): copy a reordered tiles.js, ready to paste over the old one.
+  function entry(t, section) {
+    const { folder, link, ...rest } = t;
+    return Object.assign({ folder }, link && { link }, { section }, rest, { section });
+  }
   $('copy').addEventListener('click', async () => {
     const top = '// The tiles on the home page, in the order everyone sees them.\n' +
+      '// SECTIONS are the headers. Rename, add or reorder them here; each tile\'s "section" must match one.\n' +
       '// New folders get a tile automatically. Add a block here only to choose the wording, colour or icon.\n' +
       '// Colours: pink, peach, lemon, mint, sky, lilac, rose, aqua, apricot.\n' +
       '// Icons: hub, present, keys, snowflake, bike, volcano, hat, quiet, lights, temple, book, pencil, clock, cards, chat, trophy, gem, ship, note, star.\n' +
       '// For something outside this repo, add a "link" line with its web address.\n';
-    const body = current().map(f => '  ' + JSON.stringify(byFolder.get(f), null, 2).replace(/\n/g, '\n  ') + ',\n').join('');
+    const body = current().map(([f, section]) => '  ' + JSON.stringify(entry(byFolder.get(f), section), null, 2).replace(/\n/g, '\n  ') + ',\n').join('');
     try {
-      await navigator.clipboard.writeText(top + 'const TILES = [\n' + body + '];\n');
+      await navigator.clipboard.writeText(top + 'const SECTIONS = ' + JSON.stringify(SECTIONS).replace(/","/g, '", "') + ';\n\nconst TILES = [\n' + body + '];\n');
       $('barText').textContent = 'Copied. On GitHub, select everything in the file, paste over it, then choose Commit changes.';
       $('copy').hidden = true;
       $('paste').hidden = false;
