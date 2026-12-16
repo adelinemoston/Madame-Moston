@@ -16,9 +16,10 @@ French and Latin teaching resources. One folder per lesson.
 
 ## The home page
 
-https://adelinemoston.github.io/Madame-Moston/ shows each lesson as a tile (`index.html`). The tiles and their order come from `tiles.js`.
+https://adelinemoston.github.io/Madame-Moston/ shows each lesson as a tile (`index.html`). The order, wording, colours and icons come from `tiles.js`.
 
-- **Add a lesson:** add a block to `tiles.js` as well as a line to the list above.
+- **Add a lesson:** add its folder to the repo. A tile appears at the front of the page once the site rebuilds (`folders.js` lists the folders). The year group comes from the folder name (`year8-scholars-...`) and the wording from the page's `<title>` (`Name – short description`).
+- **Choose a tile's wording, colour or icon:** add or edit its block in `tiles.js`.
 - **Change the order on one device:** drag the tiles. The browser remembers the order.
 - **Change the order for everyone:** open https://adelinemoston.github.io/Madame-Moston/?teacher, drag the tiles, choose *Copy order for everyone*, then paste over `tiles.js` on GitHub and commit.
 

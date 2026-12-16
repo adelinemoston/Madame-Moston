@@ -56,6 +56,8 @@ noscript a{color:#fff}
 <symbol id="i-hat" viewBox="0 0 80 80"><path d="M17 54c1-24 14-38 30-38 10 0 15 8 18 20-6-4-11-4-13-2 4 6 8 12 10 20z"/><rect class="w" x="9" y="54" width="60" height="14" rx="7"/><circle class="w" cx="66" cy="42" r="7"/></symbol>
 <symbol id="i-quiet" viewBox="0 0 80 80"><path class="w" d="M10 31h14l18-15v48L24 49H10z"/><path d="M53 31l18 18M71 31L53 49"/></symbol>
 <symbol id="i-lights" viewBox="0 0 80 80"><path d="M6 18c16 18 52 18 68 0"/><path class="w" d="M17 29c-8 8-6 18 0 18s8-10 0-18zM40 33c-9 9-8 22 0 22s9-13 0-22zM63 29c-8 8-6 18 0 18s8-10 0-18z"/></symbol>
+<symbol id="i-temple" viewBox="0 0 80 80"><path class="w" d="M10 30l30-19 30 19z"/><path class="w" d="M17 30h9v29h-9zM35.5 30h9v29h-9zM54 30h9v29h-9z"/><rect class="w" x="10" y="59" width="60" height="10" rx="3"/></symbol>
+<symbol id="i-book" viewBox="0 0 80 80"><path class="w" d="M40 22C32 14 20 13 9 16v46c11-3 23-2 31 6 8-8 20-9 31-6V16c-11-3-23-2-31 6z"/><path d="M40 22v46"/></symbol>
 <symbol id="i-star" viewBox="0 0 80 80"><path class="w" d="M40 9l10 21 23 3-17 16 4 23-20-11-20 11 4-23L7 33l23-3z"/></symbol>
 </defs></svg>
 
@@ -76,12 +78,60 @@ noscript a{color:#fff}
 
 <script src="home/Sortable.min.js"></script>
 <script src="tiles.js"></script>
+<script src="folders.js"></script>
 <script>
 (function () {
   const KEY = 'madame-moston-tile-order';
   const $ = id => document.getElementById(id);
   const list = $('tiles');
   const teacher = new URLSearchParams(location.search).has('teacher');
+
+  // New resources: anything in the site with no entry in tiles.js gets a tile at the front.
+  const COLOURS = ['pink', 'peach', 'lemon', 'mint', 'sky', 'lilac', 'rose', 'aqua', 'apricot'];
+  const addresses = new Map(), ranks = {};
+  (typeof SITE_FILES === 'undefined' ? [] : SITE_FILES).forEach(path => {
+    const bits = path.split('/').filter(Boolean);
+    if (bits.length > 2 || !/\.(html?|md)$/i.test(path)) return;
+    const file = bits.pop(), folder = bits[0];
+    const home = /^(index\.html?|readme\.md)$/i.test(file);
+    if (!folder) {
+      // A single web page uploaded on its own, outside any folder
+      if (!home && /\.html?$/i.test(file) && file !== '404.html') addresses.set(file, encodeURIComponent(file));
+    } else {
+      // Open index.html if there is one, then any other web page, then the README
+      const rank = /^index\./i.test(file) ? 3 : home ? 1 : /\.html?$/i.test(file) ? 2 : 0;
+      if (rank > (ranks[folder] || 0)) {
+        ranks[folder] = rank;
+        addresses.set(folder, encodeURIComponent(folder) + '/' + (rank === 2 ? encodeURIComponent(file) : ''));
+      }
+    }
+  });
+  // Work the year group and topic out from a name like year8-scholars-verb-practice
+  function describe(name) {
+    const m = name.replace(/\.html?$/i, '').replace(/[-_\s]+/g, ' ').trim().match(/^(?:(?:year|yr|y) ?(\d+)(?: (?:and )?(\d+)(?= |$))?)?(?: ?(scholars|latin)(?= |$))? ?(.*)$/i);
+    const year = m[1] ? (m[2] ? 'Years ' + m[1] + ' and ' + m[2] : 'Year ' + m[1]) : '';
+    const group = m[3] ? (/latin/i.test(m[3]) ? 'Latin' : 'scholars') : '';
+    const topic = m[4] || name;
+    const has = re => re.test(name);
+    return {
+      folder: name,
+      title: topic[0].toUpperCase() + topic.slice(1),
+      year: (year + ' ' + group).trim().replace(/^s/, 'S'),
+      about: '',
+      colour: '',
+      icon: has(/christmas|noel/i) ? 'present' : has(/escape/i) ? 'keys' : has(/latin|roman/i) ? 'temple' : has(/verb|vocab|practice|revision|conjug|grammar/i) ? 'book' : 'star'
+    };
+  }
+  const fresh = [...addresses.keys()].filter(f => !TILES.some(t => t.folder === f)).map(describe);
+  fresh.forEach(t => {
+    const used = c => TILES.filter(x => x.colour === c).length;
+    t.colour = COLOURS.reduce((best, c) => used(c) < used(best) ? c : best);
+    TILES.push(t);
+  });
+  TILES.unshift(...TILES.splice(TILES.length - fresh.length));
+  // Drop tiles whose folder has been deleted
+  if (addresses.size) TILES.splice(0, TILES.length, ...TILES.filter(t => addresses.has(t.folder)));
+
   const byFolder = new Map(TILES.map(t => [t.folder, t]));
   const published = TILES.map(t => t.folder);
   const same = (a, b) => a.join('|') === b.join('|');
@@ -110,12 +160,15 @@ noscript a{color:#fff}
     li.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-' + icon + '"/></svg><h2><a draggable="false"></a></h2><p class="year"></p><p class="about"></p>' +
       '<button type="button" class="grip" title="Drag to move, or use the arrow keys"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="6" cy="4" r="2"/><circle cx="14" cy="4" r="2"/><circle cx="6" cy="10" r="2"/><circle cx="14" cy="10" r="2"/><circle cx="6" cy="16" r="2"/><circle cx="14" cy="16" r="2"/></svg></button>';
     const a = li.querySelector('a');
-    a.href = t.folder + '/';
-    a.textContent = t.title;
+    a.href = addresses.get(t.folder) || t.folder + '/';
+    label(li, t);
+    return li;
+  }
+  function label(li, t) {
+    li.querySelector('a').textContent = t.title;
     li.querySelector('.year').textContent = t.year;
     li.querySelector('.about').textContent = t.about;
     li.querySelector('.grip').setAttribute('aria-label', 'Move ' + t.title + '. Use the arrow keys.');
-    return li;
   }
   function draw(order) { list.replaceChildren(...order.map(f => tile(byFolder.get(f)))); }
   function showBar(saved) {
@@ -133,6 +186,21 @@ noscript a{color:#fff}
   draw(merged(load() || published));
   if (same(current(), published)) store(null);
   showBar();
+
+  // Use each new resource's own page title, such as "Flocons de verbes – Verb practice"
+  fresh.forEach(async t => {
+    try {
+      const reply = await fetch(addresses.get(t.folder));
+      if (!reply.ok) return;
+      const page = new DOMParser().parseFromString(await reply.text(), 'text/html');
+      const [title, ...rest] = page.title.trim().replace(/ \| Madame-Moston$/, '').split(/ [–—|·-] /);
+      if (!title || /^(document|untitled.*)$/i.test(title)) return;
+      t.about = rest.join(', ') || (t.title.toLowerCase() === title.toLowerCase() ? '' : t.title);
+      t.title = title;
+      const li = [...list.children].find(x => x.dataset.folder === t.folder);
+      if (li) label(li, t);
+    } catch (e) { /* keep the name worked out from the folder */ }
+  });
 
   new Sortable(list, {
     animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180,
@@ -161,8 +229,9 @@ noscript a{color:#fff}
   // Teacher view (?teacher): copy a reordered tiles.js, ready to paste over the old one.
   $('copy').addEventListener('click', async () => {
     const top = '// The tiles on the home page, in the order everyone sees them.\n' +
-      '// To add a lesson, copy one block and change it. Colours: pink, peach, lemon, mint, sky, lilac, rose, aqua, apricot.\n' +
-      '// Icons: hub, present, keys, snowflake, bike, volcano, hat, quiet, lights, star.\n';
+      '// New folders get a tile automatically. Add a block here only to choose the wording, colour or icon.\n' +
+      '// Colours: pink, peach, lemon, mint, sky, lilac, rose, aqua, apricot.\n' +
+      '// Icons: hub, present, keys, snowflake, bike, volcano, hat, quiet, lights, temple, book, star.\n';
     const body = current().map(f => '  ' + JSON.stringify(byFolder.get(f), null, 2).replace(/\n/g, '\n  ') + ',\n').join('');
     try {
       await navigator.clipboard.writeText(top + 'const TILES = [\n' + body + '];\n');

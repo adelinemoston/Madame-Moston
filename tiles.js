@@ -1,6 +1,7 @@
 // The tiles on the home page, in the order everyone sees them.
-// To add a lesson, copy one block and change it. Colours: pink, peach, lemon, mint, sky, lilac, rose, aqua, apricot.
-// Icons: hub, present, keys, snowflake, bike, volcano, hat, quiet, lights, star.
+// New folders get a tile automatically. Add a block here only to choose the wording, colour or icon.
+// Colours: pink, peach, lemon, mint, sky, lilac, rose, aqua, apricot.
+// Icons: hub, present, keys, snowflake, bike, volcano, hat, quiet, lights, temple, book, star.
 const TILES = [
   {
     "folder": "year8-scholars-practice-hub",
