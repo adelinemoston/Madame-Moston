@@ -4,6 +4,7 @@ French and Latin teaching resources. One folder per lesson.
 
 ## Lessons
 
+- [Year 8 Scholars Practice Hub: the practice apps on one page](year8-scholars-practice-hub/)
 - [Year 8 Christmas Vocab and Verbs Escape Game](year8-christmas-vocab-verbs-escape-game/)
 - [Year 8 Scholars Christmas Escape Game (Two Rooms)](year8-scholars-christmas-escape-game-two-rooms/)
 - [Year 8 Scholars Verb Vocabulary Practice: Flocons de verbes](year8-scholars-verb-vocab-practice/)
